@@ -63,6 +63,7 @@
         <activity
             android:name=".LauncherActivity"
             android:label="@string/app_short_name"
+            android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".ImportControlActivity"
@@ -145,6 +146,5 @@
         <package android:name="git.artdeell.mojo"/>
         <package android:name="git.artdeell.mojo.debug"/>
         <package android:name="git.artdeell.mojo.pub"/>
-        <package android:name="git.mojo.natives"/>
     </queries>
 </manifest>

@@ -12,6 +12,8 @@ import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -26,6 +28,8 @@ import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.flame.SkinPreviewView;
+import git.artdeell.mojo.flame.SkinStore;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.FileUtils;
@@ -36,6 +40,12 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private SkinPreviewView mSkinPreview;
+
+    private final ActivityResultLauncher<String> mSkinPicker =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> onImagePicked(uri, false));
+    private final ActivityResultLauncher<String> mCapePicker =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> onImagePicked(uri, true));
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -48,7 +58,6 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Button mNewsButton = view.findViewById(R.id.news_button);
         Button mDiscordButton = view.findViewById(R.id.social_media_button);
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
@@ -59,7 +68,6 @@ public class MainMenuFragment extends Fragment {
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
@@ -72,10 +80,35 @@ public class MainMenuFragment extends Fragment {
         mOpenDirectoryButton.setOnClickListener((v)-> openGameDirectory(v.getContext()));
 
 
-        mNewsButton.setOnLongClickListener((v)->{
+        mSkinPreview = view.findViewById(R.id.skin_preview);
+        view.findViewById(R.id.skin_button).setOnClickListener(v -> mSkinPicker.launch("image/png"));
+        view.findViewById(R.id.cape_button).setOnClickListener(v -> mCapePicker.launch("image/png"));
+        view.findViewById(R.id.reset_skin_button).setOnClickListener(v -> {
+            SkinStore.reset(requireContext());
+            refreshCharacter();
+        });
+        refreshCharacter();
+
+        mCustomControlButton.setOnLongClickListener((v)->{
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+    }
+
+    private void onImagePicked(Uri uri, boolean cape) {
+        if (uri == null) return;
+        boolean ok = SkinStore.save(requireContext(), uri, cape);
+        Toast.makeText(requireContext(),
+                ok ? (cape ? R.string.flame_cape_saved : R.string.flame_skin_saved)
+                   : (cape ? R.string.flame_cape_invalid : R.string.flame_skin_invalid),
+                Toast.LENGTH_SHORT).show();
+        if (ok) refreshCharacter();
+    }
+
+    private void refreshCharacter() {
+        if (mSkinPreview == null) return;
+        Context c = requireContext();
+        mSkinPreview.setTextures(SkinStore.load(SkinStore.skinFile(c)), SkinStore.load(SkinStore.capeFile(c)));
     }
 
     private void openGameDirectory(Context context) {

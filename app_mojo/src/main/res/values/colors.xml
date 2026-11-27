@@ -3,16 +3,25 @@
     <color name="control_button_color">#4CC4C4C4</color>
     <color name="control_button_pressed_color">#4D000000</color>
 
-    <color name="minebutton_color">#91dffb</color>
-    <color name="minebutton_secondary">#2a2a2a</color>
-    <color name="background_app">#181818</color>
+    <!-- Flame palette -->
+    <color name="flame_ember">#FF6A1A</color>
+    <color name="flame_hot">#FF8A2B</color>
+    <color name="flame_gold">#FFC24D</color>
+    <color name="flame_deep">#D9420B</color>
+    <color name="flame_glass">#1FFFFFFF</color>
+    <color name="flame_glass_border">#33FFFFFF</color>
+    <color name="flame_gloss">#40FFFFFF</color>
+
+    <color name="minebutton_color">#FF8A2B</color>
+    <color name="minebutton_secondary">#1A1A24</color>
+    <color name="background_app">#0C0C12</color>
     <color name="divider">@color/background_overlay</color>
-    <color name="background_overlay">#464646</color>
-    <color name="background_status_bar">#242424</color>
-    <color name="background_bottom_bar">#232323</color>
+    <color name="background_overlay">#2B2B38</color>
+    <color name="background_status_bar">#08080C</color>
+    <color name="background_bottom_bar">#12121A</color>
     <color name="icon_outline_color">#FFFFFF</color>
 
     <color name="primary_text">#FFFFFF</color>
-    <color name="secondary_text">#B2B2B2</color>
+    <color name="secondary_text">#B8B8C6</color>
 
 </resources>
