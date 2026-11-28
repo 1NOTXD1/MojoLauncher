@@ -17,174 +17,225 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.46" />
+        app:layout_constraintGuide_percent="0.60" />
 
-    <!-- LEFT: menu -->
-    <ScrollView
-        android:id="@+id/menu_scroll"
-        android:layout_width="0dp"
+    <!-- LEFT RAIL -->
+    <LinearLayout
+        android:id="@+id/nav_rail"
+        android:layout_width="wrap_content"
         android:layout_height="0dp"
-        android:layout_margin="@dimen/_8sdp"
-        android:scrollbars="none"
-        android:overScrollMode="never"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/bottom_barrier"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/guide_split">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/custom_control_button"
-                style="@style/FlameMenuButton"
-                android:drawableStart="@drawable/ic_fl_controls"
-                android:text="@string/mcl_option_customcontrol" />
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/install_jar_button"
-                style="@style/FlameMenuButton"
-                android:drawableStart="@drawable/ic_fl_install"
-                android:text="@string/main_install_jar_file" />
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/share_logs_button"
-                style="@style/FlameMenuButton"
-                android:drawableStart="@drawable/ic_fl_logs"
-                android:text="@string/main_share_logs" />
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/open_files_button"
-                style="@style/FlameMenuButton"
-                android:drawableStart="@drawable/ic_fl_folder"
-                android:text="@string/mcl_button_open_directory" />
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/social_media_button"
-                style="@style/FlameMenuButton"
-                android:drawableStart="@drawable/ic_fl_discord"
-                android:text="@string/mcl_button_social_media" />
-        </LinearLayout>
-    </ScrollView>
-
-    <!-- RIGHT: character -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/character_panel"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_margin="@dimen/_8sdp"
+        android:layout_margin="@dimen/_6sdp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/_6sdp"
+        android:paddingBottom="@dimen/_6sdp"
+        android:paddingStart="@dimen/_4sdp"
+        android:paddingEnd="@dimen/_4sdp"
         android:background="@drawable/fl_panel"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/bottom_barrier"
-        app:layout_constraintStart_toEndOf="@id/guide_split"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
-        <git.artdeell.mojo.flame.SkinPreviewView
-            android:id="@+id/skin_preview"
+        <ImageView
+            android:layout_width="@dimen/_34sdp"
+            android:layout_height="@dimen/_34sdp"
+            android:src="@drawable/ic_mojo_full"
+            android:contentDescription="@null" />
+
+        <ImageButton
+            android:id="@+id/nav_home"
+            style="@style/FlameNavButton"
+            android:background="@drawable/fl_nav_active"
+            android:src="@drawable/ic_fl_home"
+            android:contentDescription="@string/flame_settings" />
+
+        <ImageButton
+            android:id="@+id/nav_friends"
+            style="@style/FlameNavButton"
+            android:src="@drawable/ic_fl_friends"
+            android:contentDescription="@string/flame_friends" />
+
+        <ImageButton
+            android:id="@+id/nav_chat"
+            style="@style/FlameNavButton"
+            android:src="@drawable/ic_fl_chat"
+            android:contentDescription="@string/flame_chat" />
+
+        <View
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_margin="@dimen/_4sdp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/skin_button"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/social_media_button"
+            style="@style/FlameNavButton"
+            android:src="@drawable/ic_fl_discord"
+            android:contentDescription="@string/flame_join_discord" />
+    </LinearLayout>
+
+    <!-- CENTER: 3D player -->
+    <git.artdeell.mojo.flame.Skin3DView
+        android:id="@+id/skin_preview"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/_4sdp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/skin_row"
+        app:layout_constraintStart_toEndOf="@id/nav_rail"
+        app:layout_constraintEnd_toStartOf="@id/guide_split" />
+
+    <LinearLayout
+        android:id="@+id/skin_row"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/_16sdp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/nav_rail"
+        app:layout_constraintEnd_toStartOf="@id/guide_split">
 
         <Button
             android:id="@+id/skin_button"
             style="@style/FlameChipButton"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:drawableStart="@drawable/ic_fl_skin"
-            android:text="@string/flame_skin"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/cape_button" />
+            android:text="@string/flame_skin" />
 
         <Button
             android:id="@+id/cape_button"
             style="@style/FlameChipButton"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:drawableStart="@drawable/ic_fl_cape"
-            android:text="@string/flame_cape"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/skin_button"
-            app:layout_constraintEnd_toStartOf="@id/reset_skin_button" />
+            android:text="@string/flame_cape" />
 
         <Button
             android:id="@+id/reset_skin_button"
             style="@style/FlameChipButton"
             android:layout_width="wrap_content"
-            android:text="@string/flame_reset"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:text="@string/flame_reset" />
+    </LinearLayout>
 
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/bottom_barrier"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:barrierDirection="top"
-        app:constraint_referenced_ids="mc_version_spinner,play_button" />
-
-    <!-- BOTTOM: version + play -->
-    <com.kdt.mcgui.mcVersionSpinner
-        android:id="@+id/mc_version_spinner"
+    <!-- RIGHT: play card -->
+    <ScrollView
+        android:id="@+id/play_scroll"
         android:layout_width="0dp"
-        android:layout_height="@dimen/_44sdp"
-        android:layout_marginStart="@dimen/_8sdp"
-        android:layout_marginBottom="@dimen/_18sdp"
-        android:background="@drawable/fl_panel"
-        android:drawableEnd="@drawable/spinner_arrow"
-        app:drawableEndSize="@dimen/padding_heavy"
-        app:drawableStartIntegerScaling="true"
-        app:drawableStartSize="@dimen/_30sdp"
-        app:drawableEndPadding="@dimen/_1sdp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/edit_profile_button" />
-
-    <ImageButton
-        android:id="@+id/edit_profile_button"
-        android:layout_width="@dimen/_44sdp"
-        android:layout_height="@dimen/_44sdp"
-        android:layout_marginBottom="@dimen/_18sdp"
-        android:background="?android:attr/selectableItemBackground"
-        android:padding="@dimen/_10sdp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_fl_edit"
-        android:contentDescription="@string/flame_edit_profile"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/mc_version_spinner"
-        app:layout_constraintEnd_toStartOf="@id/guide_split" />
-
-    <com.kdt.mcgui.MineButton
-        android:id="@+id/play_button"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_44sdp"
-        android:layout_marginStart="@dimen/_8sdp"
-        android:layout_marginEnd="@dimen/_12sdp"
-        android:layout_marginBottom="@dimen/_18sdp"
-        android:drawableStart="@drawable/ic_fl_play"
-        android:drawablePadding="@dimen/_6sdp"
-        android:paddingStart="@dimen/_24sdp"
-        android:paddingEnd="@dimen/_24sdp"
-        android:textAllCaps="true"
-        android:text="@string/main_play"
+        android:layout_height="0dp"
+        android:layout_margin="@dimen/_6sdp"
+        android:layout_marginBottom="@dimen/_16sdp"
+        android:scrollbars="none"
+        android:overScrollMode="never"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/guide_split"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <!-- watermark -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/_10sdp"
+            android:background="@drawable/fl_panel">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.18"
+                android:text="@string/flame_ready"
+                android:textColor="@color/flame_hot"
+                android:textSize="8sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.kdt.mcgui.mcVersionSpinner
+                    android:id="@+id/mc_version_spinner"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/_44sdp"
+                    android:layout_weight="1"
+                    android:background="@drawable/fl_input"
+                    android:drawableEnd="@drawable/spinner_arrow"
+                    app:drawableEndSize="@dimen/padding_heavy"
+                    app:drawableStartIntegerScaling="true"
+                    app:drawableStartSize="@dimen/_28sdp"
+                    app:drawableEndPadding="@dimen/_1sdp" />
+
+                <ImageButton
+                    android:id="@+id/edit_profile_button"
+                    android:layout_width="@dimen/_40sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:background="@drawable/fl_nav_item"
+                    android:padding="@dimen/_9sdp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_fl_edit"
+                    android:contentDescription="@string/flame_edit_profile" />
+            </LinearLayout>
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/play_button"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_48sdp"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:drawableStart="@drawable/ic_fl_play"
+                android:drawablePadding="@dimen/_6sdp"
+                android:paddingStart="@dimen/_24sdp"
+                android:paddingEnd="@dimen/_24sdp"
+                android:textAllCaps="true"
+                android:text="@string/main_play" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/custom_control_button"
+                    style="@style/FlameTile"
+                    android:drawableTop="@drawable/ic_fl_controls"
+                    android:text="@string/flame_tile_controls" />
+
+                <Button
+                    android:id="@+id/install_jar_button"
+                    style="@style/FlameTile"
+                    android:drawableTop="@drawable/ic_fl_install"
+                    android:text="@string/flame_tile_jar" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/share_logs_button"
+                    style="@style/FlameTile"
+                    android:drawableTop="@drawable/ic_fl_logs"
+                    android:text="@string/flame_tile_logs" />
+
+                <Button
+                    android:id="@+id/open_files_button"
+                    style="@style/FlameTile"
+                    android:drawableTop="@drawable/ic_fl_folder"
+                    android:text="@string/flame_tile_files" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
     <TextView
         android:id="@+id/flame_watermark"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/_3sdp"
+        android:layout_marginBottom="@dimen/_2sdp"
         android:alpha="0.55"
         android:text="@string/flame_watermark"
         android:textColor="@color/secondary_text"
-        android:textSize="@dimen/_8ssp"
+        android:textSize="7sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
