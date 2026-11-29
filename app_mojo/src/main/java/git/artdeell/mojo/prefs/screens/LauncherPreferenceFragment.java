@@ -27,6 +27,9 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         view.setBackgroundColor(getResources().getColor(R.color.background_app));
         super.onViewCreated(view, savedInstanceState);
+        getListView().setClipToPadding(false);
+        getListView().setPadding(0, 8, 0, 8);
+        getListView().addItemDecoration(new git.artdeell.mojo.flame.FlameCardDecoration(requireContext()));
     }
 
     @Override

@@ -78,6 +78,7 @@
 
             <com.kdt.mcgui.MineButton
                 android:id="@+id/chat_connect"
+        android:background="@drawable/fl_btn_primary"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_40sdp"
                 android:layout_marginTop="@dimen/_8sdp"

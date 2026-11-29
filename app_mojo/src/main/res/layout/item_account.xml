@@ -28,12 +28,14 @@
     <!-- Fun fact, if I put an Image button, the spinner fails to put an onclick listener on the extended view -->
     <ImageView
         android:id="@+id/delete_account_button"
-        android:layout_width="@dimen/_52sdp"
-        android:layout_height="match_parent"
-        android:background="?attr/selectableItemBackground"
+        android:layout_width="@dimen/_40sdp"
+        android:layout_height="@dimen/_40sdp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginEnd="@dimen/_6sdp"
+        android:background="@drawable/fl_icon_btn"
         android:src="@drawable/ic_px_trash"
 
-        android:padding="@dimen/padding_moderate"
+        android:padding="@dimen/_9sdp"
         />
 
 </LinearLayout>

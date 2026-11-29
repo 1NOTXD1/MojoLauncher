@@ -81,8 +81,16 @@ public class MainMenuFragment extends Fragment {
 
         view.findViewById(R.id.nav_friends).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), FriendsFragment.class, FriendsFragment.TAG, null));
-        view.findViewById(R.id.nav_chat).setOnClickListener(v ->
-                Tools.swapFragment(requireActivity(), ChatFragment.class, ChatFragment.TAG, null));
+        view.findViewById(R.id.nav_mods).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), ModsFragment.class, ModsFragment.TAG, null));
+
+        mPlayButton.setBackgroundResource(R.drawable.fl_btn_primary);
+        final android.widget.TextView hero = view.findViewById(R.id.hero_title);
+        hero.post(() -> {
+            hero.getPaint().setShader(new android.graphics.LinearGradient(0, 0, 0, Math.max(hero.getHeight(), 1),
+                    0xFFFFE9A8, 0xFFFF7A1F, android.graphics.Shader.TileMode.CLAMP));
+            hero.invalidate();
+        });
 
         mSkinPreview = view.findViewById(R.id.skin_preview);
         view.findViewById(R.id.skin_button).setOnClickListener(v -> mSkinPicker.launch("image/png"));

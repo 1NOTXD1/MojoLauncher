@@ -17,7 +17,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.60" />
+        app:layout_constraintGuide_percent="0.58" />
 
     <!-- LEFT RAIL -->
     <LinearLayout
@@ -36,12 +36,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <ImageView
-            android:layout_width="@dimen/_34sdp"
-            android:layout_height="@dimen/_34sdp"
-            android:src="@drawable/ic_mojo_full"
-            android:contentDescription="@null" />
-
         <ImageButton
             android:id="@+id/nav_home"
             style="@style/FlameNavButton"
@@ -50,16 +44,16 @@
             android:contentDescription="@string/flame_settings" />
 
         <ImageButton
+            android:id="@+id/nav_mods"
+            style="@style/FlameNavButton"
+            android:src="@drawable/ic_fl_mods"
+            android:contentDescription="@string/flame_mods" />
+
+        <ImageButton
             android:id="@+id/nav_friends"
             style="@style/FlameNavButton"
             android:src="@drawable/ic_fl_friends"
             android:contentDescription="@string/flame_friends" />
-
-        <ImageButton
-            android:id="@+id/nav_chat"
-            style="@style/FlameNavButton"
-            android:src="@drawable/ic_fl_chat"
-            android:contentDescription="@string/flame_chat" />
 
         <View
             android:layout_width="0dp"
@@ -73,102 +67,94 @@
             android:contentDescription="@string/flame_join_discord" />
     </LinearLayout>
 
-    <!-- CENTER: 3D player -->
-    <git.artdeell.mojo.flame.Skin3DView
-        android:id="@+id/skin_preview"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/_4sdp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/skin_row"
-        app:layout_constraintStart_toEndOf="@id/nav_rail"
-        app:layout_constraintEnd_toStartOf="@id/guide_split" />
-
-    <LinearLayout
-        android:id="@+id/skin_row"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/_16sdp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/nav_rail"
-        app:layout_constraintEnd_toStartOf="@id/guide_split">
-
-        <Button
-            android:id="@+id/skin_button"
-            style="@style/FlameChipButton"
-            android:layout_width="wrap_content"
-            android:drawableStart="@drawable/ic_fl_skin"
-            android:text="@string/flame_skin" />
-
-        <Button
-            android:id="@+id/cape_button"
-            style="@style/FlameChipButton"
-            android:layout_width="wrap_content"
-            android:drawableStart="@drawable/ic_fl_cape"
-            android:text="@string/flame_cape" />
-
-        <Button
-            android:id="@+id/reset_skin_button"
-            style="@style/FlameChipButton"
-            android:layout_width="wrap_content"
-            android:text="@string/flame_reset" />
-    </LinearLayout>
-
-    <!-- RIGHT: play card -->
+    <!-- HERO + PLAY -->
     <ScrollView
         android:id="@+id/play_scroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_margin="@dimen/_6sdp"
+        android:layout_marginTop="@dimen/_6sdp"
         android:layout_marginBottom="@dimen/_16sdp"
+        android:layout_marginStart="@dimen/_2sdp"
+        android:layout_marginEnd="@dimen/_4sdp"
         android:scrollbars="none"
         android:overScrollMode="never"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/guide_split"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintStart_toEndOf="@id/nav_rail"
+        app:layout_constraintEnd_toStartOf="@id/guide_split">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/_10sdp"
-            android:background="@drawable/fl_panel">
+            android:paddingStart="@dimen/_6sdp"
+            android:paddingEnd="@dimen/_6sdp">
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_22sdp"
+                android:adjustViewBounds="true"
+                android:src="@drawable/flame_wordmark"
+                android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.18"
-                android:text="@string/flame_ready"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/fl_pill"
+                android:letterSpacing="0.12"
+                android:paddingStart="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_8sdp"
+                android:paddingTop="@dimen/_2sdp"
+                android:paddingBottom="@dimen/_2sdp"
+                android:text="@string/flame_hero_label"
                 android:textColor="@color/flame_hot"
                 android:textSize="8sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:id="@+id/hero_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:lineSpacingMultiplier="0.9"
+                android:text="@string/flame_hero_title"
+                android:textColor="@color/flame_gold"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_2sdp"
+                android:text="@string/flame_hero_sub"
+                android:textColor="@color/secondary_text"
+                android:textSize="9sp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_6sdp"
+                android:layout_marginTop="@dimen/_8sdp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <com.kdt.mcgui.mcVersionSpinner
                     android:id="@+id/mc_version_spinner"
                     android:layout_width="0dp"
-                    android:layout_height="@dimen/_44sdp"
+                    android:layout_height="@dimen/_40sdp"
                     android:layout_weight="1"
                     android:background="@drawable/fl_input"
                     android:drawableEnd="@drawable/spinner_arrow"
                     app:drawableEndSize="@dimen/padding_heavy"
                     app:drawableStartIntegerScaling="true"
-                    app:drawableStartSize="@dimen/_28sdp"
+                    app:drawableStartSize="@dimen/_26sdp"
                     app:drawableEndPadding="@dimen/_1sdp" />
 
                 <ImageButton
                     android:id="@+id/edit_profile_button"
-                    android:layout_width="@dimen/_40sdp"
-                    android:layout_height="@dimen/_40sdp"
+                    android:layout_width="@dimen/_38sdp"
+                    android:layout_height="@dimen/_38sdp"
+                    android:layout_marginStart="@dimen/_4sdp"
                     android:background="@drawable/fl_nav_item"
                     android:padding="@dimen/_9sdp"
                     android:scaleType="fitCenter"
@@ -178,9 +164,10 @@
 
             <com.kdt.mcgui.MineButton
                 android:id="@+id/play_button"
+        android:background="@drawable/fl_btn_primary"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_48sdp"
-                android:layout_marginTop="@dimen/_8sdp"
+                android:layout_height="@dimen/_46sdp"
+                android:layout_marginTop="@dimen/_6sdp"
                 android:drawableStart="@drawable/ic_fl_play"
                 android:drawablePadding="@dimen/_6sdp"
                 android:paddingStart="@dimen/_24sdp"
@@ -191,7 +178,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
+                android:layout_marginTop="@dimen/_6sdp"
                 android:orientation="horizontal">
 
                 <Button
@@ -205,12 +192,6 @@
                     style="@style/FlameTile"
                     android:drawableTop="@drawable/ic_fl_install"
                     android:text="@string/flame_tile_jar" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/share_logs_button"
@@ -226,6 +207,64 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <!-- RIGHT: 3D player card -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/character_panel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/_6sdp"
+        android:layout_marginBottom="@dimen/_16sdp"
+        android:layout_marginStart="@dimen/_4sdp"
+        android:layout_marginEnd="@dimen/_6sdp"
+        android:background="@drawable/fl_panel"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/guide_split"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <git.artdeell.mojo.flame.Skin3DView
+            android:id="@+id/skin_preview"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/_4sdp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/skin_row"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/skin_row"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <Button
+                android:id="@+id/skin_button"
+                style="@style/FlameChipButton"
+                android:layout_width="wrap_content"
+                android:drawableStart="@drawable/ic_fl_skin"
+                android:text="@string/flame_skin" />
+
+            <Button
+                android:id="@+id/cape_button"
+                style="@style/FlameChipButton"
+                android:layout_width="wrap_content"
+                android:drawableStart="@drawable/ic_fl_cape"
+                android:text="@string/flame_cape" />
+
+            <Button
+                android:id="@+id/reset_skin_button"
+                style="@style/FlameChipButton"
+                android:layout_width="wrap_content"
+                android:text="@string/flame_reset" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
         android:id="@+id/flame_watermark"

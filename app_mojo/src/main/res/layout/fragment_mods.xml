@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/_10sdp"
+    android:background="@drawable/fl_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FlameTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/flame_mods_title" />
+
+            <TextView
+                android:id="@+id/mods_instance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/flame_hot"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/mods_boost"
+            style="@style/FlameChipButton"
+            android:layout_width="wrap_content"
+            android:drawableStart="@drawable/ic_px_zap"
+            android:text="@string/flame_boost" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/mods_tab_mod"
+            style="@style/FlameChipButton"
+            android:layout_width="wrap_content"
+            android:text="@string/flame_tab_mods" />
+
+        <Button
+            android:id="@+id/mods_tab_pack"
+            style="@style/FlameChipButton"
+            android:layout_width="wrap_content"
+            android:text="@string/flame_tab_packs" />
+
+        <Button
+            android:id="@+id/mods_tab_shader"
+            style="@style/FlameChipButton"
+            android:layout_width="wrap_content"
+            android:text="@string/flame_tab_shaders" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/mods_search"
+        style="@style/FlameInput"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_36sdp"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:drawableStart="@drawable/ic_px_image"
+        android:drawablePadding="@dimen/_6sdp"
+        android:hint="@string/flame_search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="text" />
+
+    <TextView
+        android:id="@+id/mods_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:textColor="@color/secondary_text"
+        android:textSize="9sp" />
+
+    <ListView
+        android:id="@+id/mods_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none" />
+</LinearLayout>

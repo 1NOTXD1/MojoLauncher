@@ -47,7 +47,7 @@ public class ChatFragment extends Fragment implements FlameChatClient.Listener {
         mTo = args != null ? args.getString(ARG_TO, "") : "";
 
         TextView title = view.findViewById(R.id.chat_title);
-        title.setText(mTo.isEmpty() ? getString(R.string.flame_global_chat) : getString(R.string.flame_dm_with, mTo));
+        title.setText(mTo.isEmpty() ? getString(R.string.flame_chat_server) : getString(R.string.flame_dm_with, mTo));
         mStatus = view.findViewById(R.id.chat_status);
         mSetup = view.findViewById(R.id.chat_setup);
         mList = view.findViewById(R.id.chat_list);
@@ -70,7 +70,8 @@ public class ChatFragment extends Fragment implements FlameChatClient.Listener {
             return false;
         });
 
-        showSetup(!FlameSocial.isConfigured(requireContext()));
+        if (mTo.isEmpty()) view.findViewById(R.id.chat_server).setVisibility(View.GONE);
+        showSetup(mTo.isEmpty() || !FlameSocial.isConfigured(requireContext()));
     }
 
     private void showSetup(boolean show) {
@@ -94,6 +95,10 @@ public class ChatFragment extends Fragment implements FlameChatClient.Listener {
         FlameSocial.setServer(requireContext(), server);
         FlameSocial.setUser(requireContext(), name);
         FlameChatClient.get().restart(requireContext());
+        if (mTo.isEmpty()) {
+            getParentFragmentManager().popBackStack();
+            return;
+        }
         showSetup(false);
         rebuild();
     }
@@ -140,10 +145,9 @@ public class ChatFragment extends Fragment implements FlameChatClient.Listener {
     private void rebuild() {
         String me = FlameSocial.getUser(requireContext());
         mShown.clear();
+        if (mTo.isEmpty()) { updateStatus(); return; }
         for (FlameChatClient.Msg m : FlameChatClient.get().history()) {
-            if (mTo.isEmpty()) {
-                if (m.to.isEmpty()) mShown.add(m);
-            } else if ((m.from.equalsIgnoreCase(me) && m.to.equalsIgnoreCase(mTo))
+            if ((m.from.equalsIgnoreCase(me) && m.to.equalsIgnoreCase(mTo))
                     || (m.from.equalsIgnoreCase(mTo) && m.to.equalsIgnoreCase(me))) {
                 mShown.add(m);
             }

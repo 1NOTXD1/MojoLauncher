@@ -50,6 +50,7 @@
     <!-- Apply -->
     <com.kdt.mcgui.MineButton
         android:id="@+id/search_mod_apply_filters"
+        android:background="@drawable/fl_btn_primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/generic_apply"

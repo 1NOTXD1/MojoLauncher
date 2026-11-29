@@ -31,8 +31,8 @@
             android:id="@+id/friends_global"
             style="@style/FlameChipButton"
             android:layout_width="wrap_content"
-            android:drawableStart="@drawable/ic_fl_chat"
-            android:text="@string/flame_global_chat" />
+            android:drawableStart="@drawable/ic_fl_settings"
+            android:text="@string/flame_chat_server" />
     </LinearLayout>
 
     <LinearLayout

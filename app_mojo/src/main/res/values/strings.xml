@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- App name part -->
-    <string name="app_short_name">Flame</string>
+    <string name="app_short_name">Flame Launcher</string>
 
     <!-- Action bar part -->
 
@@ -606,4 +606,26 @@
     <string name="flame_tile_jar">Install .jar</string>
     <string name="flame_tile_logs">Share logs</string>
     <string name="flame_tile_files">Game files</string>
+    <string name="flame_chat_server">Chat server</string>
+    <string name="flame_mods">Mods</string>
+    <string name="flame_mods_title">Mods &amp; packs</string>
+    <string name="flame_tab_mods">Mods</string>
+    <string name="flame_tab_packs">Resource packs</string>
+    <string name="flame_tab_shaders">Shaders</string>
+    <string name="flame_search_hint">Search Modrinth…</string>
+    <string name="flame_install">Install</string>
+    <string name="flame_boost">Boost FPS</string>
+    <string name="flame_searching">Searching…</string>
+    <string name="flame_no_results">Nothing found for this version</string>
+    <string name="flame_search_failed">Could not reach Modrinth</string>
+    <string name="flame_no_instance_sel">Select or create an instance first</string>
+    <string name="flame_need_loader">Install Fabric (or Forge) on this instance first</string>
+    <string name="flame_installing">Installing %s…</string>
+    <string name="flame_installed">Installed %s</string>
+    <string name="flame_install_failed">Install failed: %s</string>
+    <string name="flame_boost_only_fabric">FPS boost needs a Fabric or Quilt instance</string>
+    <string name="flame_boost_done">Boost done: %d mods installed</string>
+    <string name="flame_hero_label">READY TO PLAY</string>
+    <string name="flame_hero_title">Forged\nin flame.</string>
+    <string name="flame_hero_sub">Fast, clean launcher for Minecraft: Java Edition.</string>
 </resources>

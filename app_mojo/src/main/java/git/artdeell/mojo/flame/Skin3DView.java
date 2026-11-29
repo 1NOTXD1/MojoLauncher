@@ -2,6 +2,7 @@ package git.artdeell.mojo.flame;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
@@ -14,6 +15,7 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 
 /**
@@ -72,7 +74,7 @@ public class Skin3DView extends View {
     /** null skin = neutral default figure. */
     public void setTextures(Bitmap skinBmp, Bitmap capeBmp) {
         skin = (skinBmp != null && skinBmp.getWidth() == 64 && (skinBmp.getHeight() == 64 || skinBmp.getHeight() == 32))
-                ? skinBmp : makeDefaultSkin();
+                ? skinBmp : defaultSkin();
         cape = capeBmp;
         legacy = skin.getHeight() == 32;
         slim = !legacy && Color.alpha(skin.getPixel(55, 20)) == 0;
@@ -138,6 +140,21 @@ public class Skin3DView extends View {
             b.face[FRONT] = Bitmap.createBitmap(cape, 12, 1, 10, 16);
             boxes.add(b);
         }
+    }
+
+    private static Bitmap sDefault;
+
+    private Bitmap defaultSkin() {
+        if (sDefault != null) return sDefault;
+        try (InputStream in = getContext().getAssets().open("flame_default_skin.png")) {
+            Bitmap b = BitmapFactory.decodeStream(in);
+            if (b != null && b.getWidth() == 64 && (b.getHeight() == 64 || b.getHeight() == 32)) {
+                sDefault = b;
+                return b;
+            }
+        } catch (Exception ignored) { }
+        sDefault = makeDefaultSkin();
+        return sDefault;
     }
 
     private static Bitmap makeDefaultSkin() {

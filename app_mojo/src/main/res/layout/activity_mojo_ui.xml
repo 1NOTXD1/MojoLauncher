@@ -11,6 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/_42sdp"
         android:dropDownWidth="wrap_content"
+        android:popupBackground="@drawable/fl_popup"
         android:dropDownVerticalOffset="@dimen/_42sdp"
         android:paddingEnd="@dimen/_52sdp"
         app:layout_constraintTop_toTopOf="parent"
@@ -19,9 +20,10 @@
 
     <ImageButton
         android:id="@+id/setting_button"
-        android:layout_width="@dimen/_52sdp"
-        android:layout_height="@dimen/_42sdp"
-        android:background="?attr/selectableItemBackground"
+        android:layout_width="@dimen/_40sdp"
+        android:layout_height="@dimen/_36sdp"
+        android:layout_marginEnd="@dimen/_6sdp"
+        android:background="@drawable/fl_icon_btn"
         android:src="@drawable/ic_fl_settings"
         android:scaleType="fitCenter"
         android:padding="@dimen/_9sdp"

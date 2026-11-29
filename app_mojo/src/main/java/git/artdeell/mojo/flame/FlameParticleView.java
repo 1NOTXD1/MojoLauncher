@@ -11,16 +11,18 @@ import android.view.View;
 import java.util.Random;
 
 /**
- * Lightweight rising-ember particle background.
- * No allocations while drawing, capped at ~30 FPS, pauses when hidden,
- * and uses fewer particles on low-RAM devices.
+ * Ember background: soft glowing orbs + rising sparks with short trails.
+ * No allocations while drawing, capped at ~30 FPS, pauses when hidden, fewer particles on low-RAM devices.
  */
 public class FlameParticleView extends View {
     private static final long FRAME_MS = 33;
-    private final int count;
-    private final float[] x, y, speed, size, drift, phase;
+    private static final int[] COLORS = {0xFF8A2B, 0xFFC24D, 0xFF4D2E, 0xFFA040};
+    private final int orbs, sparks, total;
+    private final float[] x, y, vy, size, drift, phase;
+    private final int[] color;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Random random = new Random();
+    private final float density;
     private long last;
     private boolean running;
 
@@ -30,25 +32,38 @@ public class FlameParticleView extends View {
         super(c, a);
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         boolean low = am != null && am.isLowRamDevice();
-        count = low ? 10 : 24;
-        x = new float[count]; y = new float[count]; speed = new float[count];
-        size = new float[count]; drift = new float[count]; phase = new float[count];
+        density = c.getResources().getDisplayMetrics().density;
+        orbs = low ? 3 : 6;
+        sparks = low ? 10 : 28;
+        total = orbs + sparks;
+        x = new float[total]; y = new float[total]; vy = new float[total];
+        size = new float[total]; drift = new float[total]; phase = new float[total];
+        color = new int[total];
+        paint.setStrokeCap(Paint.Cap.ROUND);
         setWillNotDraw(false);
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
-        for (int i = 0; i < count; i++) respawn(i, true);
+        for (int i = 0; i < total; i++) respawn(i, true);
     }
 
     private void respawn(int i, boolean anywhere) {
         int w = Math.max(getWidth(), 1), h = Math.max(getHeight(), 1);
+        boolean orb = i < orbs;
         x[i] = random.nextFloat() * w;
-        y[i] = anywhere ? random.nextFloat() * h : h + random.nextFloat() * 40f;
-        speed[i] = h * (0.05f + random.nextFloat() * 0.10f);
-        size[i] = 1.5f + random.nextFloat() * 3.5f;
-        drift[i] = 6f + random.nextFloat() * 18f;
+        y[i] = anywhere ? random.nextFloat() * h : h + random.nextFloat() * 60f;
+        if (orb) {
+            vy[i] = h * (0.012f + random.nextFloat() * 0.02f);
+            size[i] = (28f + random.nextFloat() * 50f) * density;
+            drift[i] = 20f * density;
+        } else {
+            vy[i] = h * (0.07f + random.nextFloat() * 0.14f);
+            size[i] = (1.1f + random.nextFloat() * 2.2f) * density;
+            drift[i] = (5f + random.nextFloat() * 16f) * density;
+        }
         phase[i] = random.nextFloat() * 6.28f;
+        color[i] = COLORS[random.nextInt(COLORS.length)];
     }
 
     @Override
@@ -56,17 +71,31 @@ public class FlameParticleView extends View {
         long now = SystemClock.uptimeMillis();
         float dt = last == 0 ? 0.033f : Math.min((now - last) / 1000f, 0.1f);
         last = now;
-        int h = getHeight();
+        int h = Math.max(getHeight(), 1);
         float t = now / 1000f;
-        for (int i = 0; i < count; i++) {
-            y[i] -= speed[i] * dt;
-            float px = x[i] + (float) Math.sin(t + phase[i]) * drift[i];
+        for (int i = 0; i < total; i++) {
+            y[i] -= vy[i] * dt;
             float k = Math.max(0f, Math.min(1f, y[i] / h)); // 1 bottom -> 0 top
-            int alpha = (int) (200 * (1f - Math.abs(k - 0.35f) * 1.2f));
-            if (alpha < 0) alpha = 0;
-            paint.setColor(((alpha & 0xFF) << 24) | (k > 0.5f ? 0xFF8A2B : 0xFFC24D));
-            canvas.drawCircle(px, y[i], size[i], paint);
-            if (y[i] < -10f) respawn(i, false);
+            float px = x[i] + (float) Math.sin(t * (i < orbs ? 0.4f : 1f) + phase[i]) * drift[i];
+            if (i < orbs) {
+                int a = (int) (26 * (0.6f + 0.4f * (float) Math.sin(t * 0.8f + phase[i])));
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(((a & 0xFF) << 24) | (color[i] & 0xFFFFFF));
+                canvas.drawCircle(px, y[i], size[i], paint);
+                if (y[i] < -size[i]) respawn(i, false);
+            } else {
+                int a = (int) (230 * (1f - Math.abs(k - 0.4f) * 1.3f));
+                if (a < 0) a = 0;
+                int col = ((a & 0xFF) << 24) | (color[i] & 0xFFFFFF);
+                paint.setColor(col);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(px, y[i], size[i], paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(size[i] * 0.9f);
+                paint.setColor(((a / 3 & 0xFF) << 24) | (color[i] & 0xFFFFFF));
+                canvas.drawLine(px, y[i], px - drift[i] * 0.05f, y[i] + size[i] * 7f, paint);
+                if (y[i] < -20f) respawn(i, false);
+            }
         }
         if (running) postInvalidateDelayed(FRAME_MS);
     }
