@@ -152,9 +152,9 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
         public LayoutProgressListener(String progressKey) {
             this.progressKey = progressKey;
             textView = new TextProgressBar(getContext());
-            textView.setTextPadding(getContext().getResources().getDimensionPixelOffset(R.dimen._6sdp));
-            params = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, getResources().getDimensionPixelOffset(R.dimen._20sdp));
-            params.bottomMargin = getResources().getDimensionPixelOffset(R.dimen._6sdp);
+            textView.setTextPadding(getContext().getResources().getDimensionPixelOffset(R.dimen._3sdp));
+            params = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, getResources().getDimensionPixelOffset(R.dimen._14sdp));
+            params.bottomMargin = getResources().getDimensionPixelOffset(R.dimen._3sdp);
             ProgressKeeper.addListener(progressKey, this);
         }
         @Override

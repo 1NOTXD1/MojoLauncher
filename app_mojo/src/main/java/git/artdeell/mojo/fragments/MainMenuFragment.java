@@ -3,13 +3,20 @@ package git.artdeell.mojo.fragments;
 import static git.artdeell.mojo.Tools.openPath;
 import static git.artdeell.mojo.Tools.shareLog;
 
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -17,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 
 import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcVersionSpinner;
@@ -32,15 +40,20 @@ import git.artdeell.mojo.flame.Skin3DView;
 import git.artdeell.mojo.flame.SkinStore;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
+import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.utils.FileUtils;
 
 import java.io.File;
 
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
+    private static final int[] PERF_VALUES = {50, 75, 100};
 
     private mcVersionSpinner mVersionSpinner;
     private Skin3DView mSkinPreview;
+    private TextView mStats;
+    private final Button[] mPerf = new Button[3];
+    private ObjectAnimator mPulse;
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -67,6 +80,7 @@ public class MainMenuFragment extends Fragment {
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
+        mStats = view.findViewById(R.id.hero_stats);
 
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
@@ -79,18 +93,10 @@ public class MainMenuFragment extends Fragment {
 
         mOpenDirectoryButton.setOnClickListener((v)-> openGameDirectory(v.getContext()));
 
-        view.findViewById(R.id.nav_friends).setOnClickListener(v ->
-                Tools.swapFragment(requireActivity(), FriendsFragment.class, FriendsFragment.TAG, null));
         view.findViewById(R.id.nav_mods).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), ModsFragment.class, ModsFragment.TAG, null));
-
-        mPlayButton.setBackgroundResource(R.drawable.fl_btn_primary);
-        final android.widget.TextView hero = view.findViewById(R.id.hero_title);
-        hero.post(() -> {
-            hero.getPaint().setShader(new android.graphics.LinearGradient(0, 0, 0, Math.max(hero.getHeight(), 1),
-                    0xFFFFE9A8, 0xFFFF7A1F, android.graphics.Shader.TileMode.CLAMP));
-            hero.invalidate();
-        });
+        view.findViewById(R.id.nav_packs).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null));
 
         mSkinPreview = view.findViewById(R.id.skin_preview);
         view.findViewById(R.id.skin_button).setOnClickListener(v -> mSkinPicker.launch("image/png"));
@@ -105,6 +111,97 @@ public class MainMenuFragment extends Fragment {
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+
+        // performance presets (render resolution)
+        mPerf[0] = view.findViewById(R.id.perf_saver);
+        mPerf[1] = view.findViewById(R.id.perf_balanced);
+        mPerf[2] = view.findViewById(R.id.perf_max);
+        for (int i = 0; i < 3; i++) {
+            final int value = PERF_VALUES[i];
+            mPerf[i].setOnClickListener(v -> setPerformance(value));
+        }
+        highlightPerf();
+
+        // heading gradient
+        final TextView hero = view.findViewById(R.id.hero_title);
+        hero.post(() -> {
+            hero.getPaint().setShader(new LinearGradient(0, 0, 0, Math.max(hero.getHeight(), 1),
+                    0xFFFFE9A8, 0xFFFF7A1F, Shader.TileMode.CLAMP));
+            hero.invalidate();
+        });
+
+        playIntro(view);
+        mPulse = ObjectAnimator.ofPropertyValuesHolder(mPlayButton,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.025f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.025f));
+        mPulse.setDuration(1100);
+        mPulse.setRepeatCount(ValueAnimator.INFINITE);
+        mPulse.setRepeatMode(ValueAnimator.REVERSE);
+        mPulse.start();
+    }
+
+    private void playIntro(View root) {
+        float d = getResources().getDisplayMetrics().density;
+        int[] ids = {R.id.hero_wordmark, R.id.hero_label, R.id.hero_title, R.id.hero_sub, R.id.hero_stats,
+                R.id.hero_version_row, R.id.play_button, R.id.hero_perf, R.id.hero_tiles};
+        for (int i = 0; i < ids.length; i++) {
+            View v = root.findViewById(ids[i]);
+            if (v == null) continue;
+            v.setAlpha(0f);
+            v.setTranslationX(-24f * d);
+            v.animate().alpha(1f).translationX(0f).setStartDelay(55L * i).setDuration(360)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+        }
+        View card = root.findViewById(R.id.character_panel);
+        card.setAlpha(0f);
+        card.setTranslationX(48f * d);
+        card.animate().alpha(1f).translationX(0f).setStartDelay(200).setDuration(450)
+                .setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    private void setPerformance(int percent) {
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putInt("resolutionRatio", percent).apply();
+        LauncherPreferences.PREF_SCALE_FACTOR = percent / 100f;
+        highlightPerf();
+        Toast.makeText(requireContext(), getString(R.string.flame_perf_set, percent), Toast.LENGTH_SHORT).show();
+    }
+
+    private void highlightPerf() {
+        int cur = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getInt("resolutionRatio", Math.round(LauncherPreferences.PREF_SCALE_FACTOR * 100f));
+        int best = 0, bestDiff = Integer.MAX_VALUE;
+        for (int i = 0; i < 3; i++) {
+            int diff = Math.abs(PERF_VALUES[i] - cur);
+            if (diff < bestDiff) { bestDiff = diff; best = i; }
+        }
+        for (int i = 0; i < 3; i++)
+            mPerf[i].setBackgroundResource(i == best ? R.drawable.fl_btn_primary : R.drawable.fl_btn_glass);
+    }
+
+    private static int countIn(File dir, boolean jarOnly) {
+        String[] names = dir.list();
+        if (names == null) return 0;
+        int n = 0;
+        for (String s : names) {
+            if (s.endsWith(".part")) continue;
+            if (!jarOnly || s.endsWith(".jar")) n++;
+        }
+        return n;
+    }
+
+    private void refreshStats() {
+        if (mStats == null) return;
+        int mods = 0, packs = 0, shaders = 0;
+        Instance inst = Instances.loadSelectedInstance();
+        if (inst != null) {
+            File gd = inst.getGameDirectory();
+            if (gd != null) {
+                mods = countIn(new File(gd, "mods"), true);
+                packs = countIn(new File(gd, "resourcepacks"), false);
+                shaders = countIn(new File(gd, "shaderpacks"), false);
+            }
+        }
+        mStats.setText(getString(R.string.flame_stats, mods, packs, shaders));
     }
 
     private void onImagePicked(Uri uri, boolean cape) {
@@ -141,6 +238,20 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+        refreshStats();
+        if (mPulse != null && mPulse.isPaused()) mPulse.resume();
+    }
+
+    @Override
+    public void onPause() {
+        if (mPulse != null && mPulse.isRunning()) mPulse.pause();
+        super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mPulse != null) { mPulse.cancel(); mPulse = null; }
+        super.onDestroyView();
     }
 
     private void runInstallerWithConfirmation() {

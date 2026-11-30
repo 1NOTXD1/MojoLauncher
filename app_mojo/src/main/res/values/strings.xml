@@ -626,6 +626,13 @@
     <string name="flame_boost_only_fabric">FPS boost needs a Fabric or Quilt instance</string>
     <string name="flame_boost_done">Boost done: %d mods installed</string>
     <string name="flame_hero_label">READY TO PLAY</string>
-    <string name="flame_hero_title">Forged\nin flame.</string>
-    <string name="flame_hero_sub">Fast, clean launcher for Minecraft: Java Edition.</string>
+    <string name="flame_hero_title">Forged in flame.</string>
+    <string name="flame_hero_sub">Fast, clean Minecraft launcher.</string>
+    <string name="flame_perf">PERFORMANCE</string>
+    <string name="flame_perf_saver">Saver</string>
+    <string name="flame_perf_balanced">Balanced</string>
+    <string name="flame_perf_max">Max</string>
+    <string name="flame_perf_set">Render quality set to %d%%</string>
+    <string name="flame_stats">%1$d mods  |  %2$d packs  |  %3$d shaders</string>
+    <string name="flame_tile_packs">Modpacks</string>
 </resources>

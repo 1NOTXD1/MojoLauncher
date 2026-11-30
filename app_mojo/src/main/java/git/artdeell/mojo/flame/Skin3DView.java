@@ -35,11 +35,12 @@ public class Skin3DView extends View {
     };
     private static final long FRAME_MS = 33;
     private static final float TILT = 0.22f, CAM = 120f;
-    private static final int MAX_FACES = 120;
+    private static final int MAX_FACES = 160;
 
     private static final class Box {
         float x0, x1, y0, y1, z0, z1, pivotY;
         int swing; // 0 none, 1 R arm, 2 L arm, 3 R leg, 4 L leg, 5 cape
+        int seg;   // cape segment index (0 = top)
         final Bitmap[] face = new Bitmap[5];
     }
 
@@ -133,12 +134,18 @@ public class Skin3DView extends View {
             addBox(0, 48, 4, 12, 4, 0, 0, -2, 0.25f, false, 4, 12);
         }
         if (cape != null && cape.getWidth() >= 22 && cape.getHeight() >= 17) {
-            Box b = new Box();
-            b.x0 = -5; b.x1 = 5; b.y0 = 8; b.y1 = 24; b.z0 = -3.1f; b.z1 = -2.1f;
-            b.swing = 5; b.pivotY = 24;
-            b.face[BACK] = Bitmap.createBitmap(cape, 1, 1, 10, 16);
-            b.face[FRONT] = Bitmap.createBitmap(cape, 12, 1, 10, 16);
-            boxes.add(b);
+            // four stacked segments so the cape can wave like cloth
+            for (int i = 0; i < 4; i++) {
+                Box b = new Box();
+                b.x0 = -5; b.x1 = 5; b.y0 = 20 - 4 * i; b.y1 = 24 - 4 * i; b.z0 = -3.1f; b.z1 = -2.1f;
+                b.swing = 5; b.seg = i; b.pivotY = 24;
+                b.face[BACK] = Bitmap.createBitmap(cape, 1, 1 + 4 * i, 10, 4);
+                b.face[FRONT] = Bitmap.createBitmap(cape, 12, 1 + 4 * i, 10, 4);
+                b.face[RIGHT] = Bitmap.createBitmap(cape, 11, 1 + 4 * i, 1, 4);
+                b.face[LEFT] = Bitmap.createBitmap(cape, 0, 1 + 4 * i, 1, 4);
+                if (i == 0) b.face[TOP] = Bitmap.createBitmap(cape, 1, 0, 10, 1);
+                boxes.add(b);
+            }
         }
     }
 
@@ -252,7 +259,13 @@ public class Skin3DView extends View {
             switch (b.swing) {
                 case 1: case 4: a = sw; break;
                 case 2: case 3: a = -sw; break;
-                case 5: a = 0.12f + 0.05f * (float) Math.sin(t * 1.5f); break;
+                case 5: {
+                    float spin = Math.min(Math.abs(vel) * 0.04f, 0.5f);
+                    a = (0.09f + 0.045f * b.seg)
+                            + 0.03f * (b.seg + 1) * (float) Math.sin(t * 1.7f - b.seg * 0.8f)
+                            + spin * (b.seg + 1) / 4f;
+                    break;
+                }
             }
             float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
             for (int i = 0; i < 8; i++) {

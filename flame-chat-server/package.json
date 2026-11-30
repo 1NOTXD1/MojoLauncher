@@ -1,9 +1,0 @@
-{
-  "name": "flame-chat-server",
-  "version": "1.0.0",
-  "description": "Tiny chat/presence server for Flame Launcher",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=16" },
-  "license": "LGPL-3.0"
-}

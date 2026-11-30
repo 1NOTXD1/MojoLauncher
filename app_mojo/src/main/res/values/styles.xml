@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Light or not? -->
-    <style name="MojoLauncher" parent="@style/Theme.AppCompat.NoActionBar">
+    <style name="FlameLauncher" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="android:fontFamily">@font/flame_font</item>
         <item name="fontFamily">@font/flame_font</item>
         <item name="windowNoTitle">true</item>
@@ -9,9 +9,7 @@
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:statusBarColor">@color/background_status_bar</item>
         <item name="android:windowBackground">@color/background_app</item>
-        <item name="buttonStyle">@style/FlameButton</item>
         <item name="android:buttonStyle">@style/FlameButton</item>
-        <item name="android:buttonStyleToggle">@style/FlameToggle</item>
         <item name="borderlessButtonStyle">@style/FlameTextButton</item>
         <item name="buttonBarButtonStyle">@style/FlameTextButton</item>
         <item name="alertDialogTheme">@style/FlameDialog</item>
@@ -23,17 +21,17 @@
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textSize">@dimen/_12ssp</item>
         <item name="dialogCornerRadius">0dp</item>
-        <item name="android:seekBarStyle">@style/MojoLauncher.SeekBar</item>
-        <item name="seekBarStyle">@style/MojoLauncher.SeekBar</item>
-        <item name="android:switchStyle">@style/MojoLauncher.Switch</item>
-        <item name="switchStyle">@style/MojoLauncher.Switch</item>
-        <item name="buttonStyle">@style/MojoLauncher.Button</item>
-        <item name="android:buttonStyleToggle">@style/MojoLauncher.Button.Toggle</item>
+        <item name="android:seekBarStyle">@style/FlameLauncher.SeekBar</item>
+        <item name="seekBarStyle">@style/FlameLauncher.SeekBar</item>
+        <item name="android:switchStyle">@style/FlameLauncher.Switch</item>
+        <item name="switchStyle">@style/FlameLauncher.Switch</item>
+        <item name="buttonStyle">@style/FlameLauncher.Button</item>
+        <item name="android:buttonStyleToggle">@style/FlameLauncher.Button.Toggle</item>
     </style>
 
-    <style name="MojoLauncher.AppTheme" parent="MojoLauncher"/>
+    <style name="FlameLauncher.AppTheme" parent="FlameLauncher"/>
 
-    <style name="MojoLauncher.SeekBar" parent="Widget.AppCompat.SeekBar">
+    <style name="FlameLauncher.SeekBar" parent="Widget.AppCompat.SeekBar">
         <item name="android:progressDrawable">@drawable/minepb_progress</item>
         <item name="android:thumb">@drawable/fl_thumb</item>
         <item name="android:thumbOffset">0dp</item>
@@ -41,7 +39,7 @@
         <item name="android:minHeight">6dp</item>
     </style>
 
-    <style name="MojoLauncher.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+    <style name="FlameLauncher.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
         <item name="track">@drawable/fl_switch_track</item>
         <item name="android:thumb">@drawable/fl_switch_thumb</item>
         <item name="switchMinWidth">44dp</item>
@@ -84,9 +82,9 @@
         <item name="android:textColorSecondary">@color/secondary_text</item>
     </style>
 
-    <style name="MojoLauncher.Button" parent="FlameButton" />
+    <style name="FlameLauncher.Button" parent="FlameButton" />
 
-    <style name="MojoLauncher.Button.Toggle" parent="FlameToggle" />
+    <style name="FlameLauncher.Button.Toggle" parent="FlameToggle" />
 
 
     <style name="LauncherFragment_Divider">
@@ -130,7 +128,7 @@
 
     <style name="FlameTile" parent="Widget.AppCompat.Button">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">@dimen/_44sdp</item>
+        <item name="android:layout_height">@dimen/_38sdp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_margin">@dimen/_2sdp</item>
         <item name="android:minWidth">0dp</item>
@@ -146,18 +144,29 @@
     </style>
 
     <style name="FlameNavButton">
-        <item name="android:layout_width">@dimen/_44sdp</item>
-        <item name="android:layout_height">@dimen/_44sdp</item>
-        <item name="android:layout_marginTop">@dimen/_4sdp</item>
+        <item name="android:layout_width">@dimen/_36sdp</item>
+        <item name="android:layout_height">@dimen/_36sdp</item>
+        <item name="android:layout_marginTop">@dimen/_3sdp</item>
         <item name="android:background">@drawable/fl_nav_item</item>
-        <item name="android:padding">@dimen/_10sdp</item>
+        <item name="android:padding">@dimen/_8sdp</item>
         <item name="android:scaleType">fitCenter</item>
     </style>
 
     <style name="FlameTitle">
         <item name="android:textColor">@color/primary_text</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/archivo_black</item>
+    </style>
+
+    <style name="FlameHeading">
+        <item name="android:fontFamily">@font/archivo_black</item>
+        <item name="android:textColor">@color/flame_gold</item>
+    </style>
+
+    <style name="FlameLabel">
+        <item name="android:fontFamily">@font/dejavu_mono_bold</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textAllCaps">true</item>
     </style>
 
     <style name="FlameInput">
