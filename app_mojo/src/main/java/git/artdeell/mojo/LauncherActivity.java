@@ -64,6 +64,15 @@ public class LauncherActivity extends BaseActivity {
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_fl_settings : R.drawable.ic_fl_home));
+            boolean main = f instanceof MainMenuFragment;
+            View acc = findViewById(R.id.account_spinner);
+            if (acc != null) acc.setVisibility(main ? View.VISIBLE : View.INVISIBLE);
+            android.view.ViewGroup.LayoutParams lp = mFragmentView.getLayoutParams();
+            if (lp instanceof android.view.ViewGroup.MarginLayoutParams) {
+                int top = main ? 0 : getResources().getDimensionPixelSize(R.dimen._40sdp);
+                android.view.ViewGroup.MarginLayoutParams mlp = (android.view.ViewGroup.MarginLayoutParams) lp;
+                if (mlp.topMargin != top) { mlp.topMargin = top; mFragmentView.setLayoutParams(mlp); }
+            }
         }
     };
 

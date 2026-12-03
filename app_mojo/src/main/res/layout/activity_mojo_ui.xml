@@ -7,48 +7,13 @@
     android:layout_height="match_parent"
     android:background="@color/background_app">
 
-    <com.kdt.mcgui.AccountSpinner
-        android:id="@+id/account_spinner"
-        android:layout_width="@dimen/_150sdp"
-        android:layout_height="@dimen/_26sdp"
-        android:layout_marginStart="@dimen/_8sdp"
-        android:layout_marginTop="@dimen/_4sdp"
-        android:dropDownWidth="@dimen/_170sdp"
-        android:popupBackground="@drawable/fl_popup"
-        android:dropDownVerticalOffset="@dimen/_28sdp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:ignore="RtlSymmetry" />
-
-    <ImageButton
-        android:id="@+id/setting_button"
-        android:layout_width="@dimen/_28sdp"
-        android:layout_height="@dimen/_28sdp"
-        android:layout_marginEnd="@dimen/_8sdp"
-        android:layout_marginTop="@dimen/_3sdp"
-        android:background="@drawable/fl_icon_btn"
-        android:src="@drawable/ic_fl_settings"
-        android:scaleType="fitCenter"
-        android:padding="@dimen/_6sdp"
-        android:contentDescription="@string/flame_settings"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/header_barrier"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:barrierDirection="bottom"
-        app:constraint_referenced_ids="account_spinner,setting_button" />
-
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_fragment"
         android:name="git.artdeell.mojo.fragments.MainMenuFragment"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/_3sdp"
         app:layout_constraintBottom_toTopOf="@+id/progress_layout"
-        app:layout_constraintTop_toBottomOf="@id/header_barrier" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.kdt.mcgui.ProgressLayout
         android:id="@+id/progress_layout"
@@ -56,5 +21,41 @@
         android:layout_height="wrap_content"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/ac_guide"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.71" />
+
+    <!-- invisible tap-target on top of the account chip in the player card; it still drives the real account dropdown -->
+    <com.kdt.mcgui.AccountSpinner
+        android:id="@+id/account_spinner"
+        android:layout_width="@dimen/_112sdp"
+        android:layout_height="@dimen/_26sdp"
+        android:layout_marginStart="@dimen/_8sdp"
+        android:layout_marginTop="@dimen/_14sdp"
+        android:alpha="0"
+        android:dropDownWidth="@dimen/_170sdp"
+        android:popupBackground="@drawable/fl_popup"
+        android:dropDownVerticalOffset="@dimen/_4sdp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toEndOf="@id/ac_guide"
+        tools:ignore="RtlSymmetry" />
+
+    <ImageButton
+        android:id="@+id/setting_button"
+        android:layout_width="@dimen/_28sdp"
+        android:layout_height="@dimen/_28sdp"
+        android:layout_marginEnd="@dimen/_12sdp"
+        android:layout_marginTop="@dimen/_13sdp"
+        android:background="@drawable/fl_icon_btn"
+        android:src="@drawable/ic_fl_settings"
+        android:scaleType="fitCenter"
+        android:padding="@dimen/_6sdp"
+        android:contentDescription="@string/flame_settings"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -13,6 +13,8 @@
         <item name="borderlessButtonStyle">@style/FlameTextButton</item>
         <item name="buttonBarButtonStyle">@style/FlameTextButton</item>
         <item name="alertDialogTheme">@style/FlameDialog</item>
+        <item name="spinnerStyle">@style/FlameSpinner</item>
+        <item name="android:spinnerStyle">@style/FlameSpinner</item>
         <item name="colorControlActivated">@color/flame_hot</item>
         <item name="colorControlHighlight">#33FF8A2B</item>
         <item name="colorControlNormal">#8A8A99</item>
@@ -126,15 +128,21 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
+    <style name="FlameSpinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:popupBackground">@drawable/fl_popup</item>
+    </style>
+
     <style name="FlameTile" parent="Widget.AppCompat.Button">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">@dimen/_38sdp</item>
+        <item name="android:layout_height">@dimen/_32sdp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_margin">@dimen/_2sdp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
-        <item name="android:paddingTop">@dimen/_4sdp</item>
-        <item name="android:paddingBottom">@dimen/_3sdp</item>
+        <item name="android:paddingStart">@dimen/_6sdp</item>
+        <item name="android:paddingEnd">@dimen/_6sdp</item>
+        <item name="android:drawablePadding">@dimen/_3sdp</item>
+        <item name="android:gravity">center</item>
         <item name="android:background">@drawable/fl_tile</item>
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textSize">8sp</item>

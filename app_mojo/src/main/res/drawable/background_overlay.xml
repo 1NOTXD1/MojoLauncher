@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <padding
-        android:bottom="@dimen/padding_small"
-        android:left="@dimen/padding_small"
-        android:right="@dimen/padding_small"
-        android:top="@dimen/padding_small" />
-    <solid android:color="@color/background_overlay" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><gradient android:angle="270" android:startColor="#EE23232A" android:endColor="#EE141418"/><corners android:bottomLeftRadius="20dp" android:bottomRightRadius="20dp"/></shape></item>
+    <item android:gravity="bottom" android:height="2dp"><shape android:shape="rectangle"><gradient android:angle="0" android:startColor="#00FF8A2B" android:centerColor="#FFFF8A2B" android:endColor="#00FF8A2B"/></shape></item>
+</layer-list>

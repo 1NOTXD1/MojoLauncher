@@ -8,6 +8,9 @@ import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
 import android.net.Uri;
@@ -26,6 +29,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
+import com.kdt.mcgui.AccountSpinner;
 import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcVersionSpinner;
 
@@ -36,6 +40,11 @@ import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.authenticator.accounts.Account;
+import git.artdeell.mojo.flame.AccountSkins;
+import git.artdeell.mojo.flame.FlameLaunchOverlay;
+import git.artdeell.mojo.flame.SkinHeadView;
+import git.artdeell.mojo.flame.SkinSync;
 import git.artdeell.mojo.flame.Skin3DView;
 import git.artdeell.mojo.flame.SkinStore;
 import git.artdeell.mojo.instances.Instance;
@@ -54,6 +63,32 @@ public class MainMenuFragment extends Fragment {
     private TextView mStats;
     private final Button[] mPerf = new Button[3];
     private ObjectAnimator mPulse;
+    private SkinHeadView mHead;
+    private TextView mChipName, mTip;
+    private FlameLaunchOverlay mOverlay;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private String mAccountKey = "";
+    private int mTipIndex;
+    private boolean mResumed;
+    private final Runnable mTick = new Runnable() {
+        @Override public void run() {
+            if (!mResumed || !isAdded()) return;
+            pollAccount(false);
+            mHandler.postDelayed(this, 1500);
+        }
+    };
+    private final Runnable mTipTick = new Runnable() {
+        @Override public void run() {
+            if (!mResumed || !isAdded() || mTip == null) return;
+            int[] tips = {R.string.flame_tip1, R.string.flame_tip2, R.string.flame_tip3, R.string.flame_tip4, R.string.flame_tip5};
+            mTip.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+                if (!isAdded() || mTip == null) return;
+                mTip.setText(tips[mTipIndex++ % tips.length]);
+                mTip.animate().alpha(0.75f).setDuration(260).start();
+            }).start();
+            mHandler.postDelayed(this, 6000);
+        }
+    };
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -81,13 +116,17 @@ public class MainMenuFragment extends Fragment {
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
         mStats = view.findViewById(R.id.hero_stats);
+        mHead = view.findViewById(R.id.account_head);
+        mChipName = view.findViewById(R.id.account_name);
+        mTip = view.findViewById(R.id.hero_tip);
+        mOverlay = view.findViewById(R.id.launch_overlay);
 
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
-        mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+        mPlayButton.setOnClickListener(v -> startLaunch());
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
@@ -214,10 +253,48 @@ public class MainMenuFragment extends Fragment {
         if (ok) refreshCharacter();
     }
 
+    private Account currentAccount() {
+        View sp = requireActivity().findViewById(R.id.account_spinner);
+        if (sp instanceof AccountSpinner) {
+            Object o = ((AccountSpinner) sp).getSelectedItem();
+            if (o instanceof Account) return (Account) o;
+        }
+        return null;
+    }
+
     private void refreshCharacter() {
-        if (mSkinPreview == null) return;
+        if (mSkinPreview == null || !isAdded()) return;
         Context c = requireContext();
-        mSkinPreview.setTextures(SkinStore.load(SkinStore.skinFile(c)), SkinStore.load(SkinStore.capeFile(c)));
+        Bitmap skin = SkinStore.load(SkinStore.skinFile(c));
+        Bitmap cape = SkinStore.load(SkinStore.capeFile(c));
+        Account a = currentAccount();
+        if (a != null && a.isMicrosoft) {
+            if (skin == null) skin = SkinStore.load(AccountSkins.skinFile(c, a.profileId));
+            if (cape == null) cape = SkinStore.load(AccountSkins.capeFile(c, a.profileId));
+        }
+        mSkinPreview.setTextures(skin, cape);
+        if (mHead != null) mHead.setSkin(skin != null ? skin : Skin3DView.getDefaultSkin(c));
+        if (mChipName != null) mChipName.setText(a != null ? a.username : getString(R.string.flame_add_account));
+    }
+
+    /** Called every ~1.5s while visible: keeps the chip + 3D player in sync with the selected account. */
+    private void pollAccount(boolean force) {
+        Account a = currentAccount();
+        String key = a == null ? "none" : a.profileId + "|" + a.username;
+        if (force || !key.equals(mAccountKey)) {
+            mAccountKey = key;
+            refreshCharacter();
+            if (a != null && a.isMicrosoft) AccountSkins.refresh(requireContext(), a.profileId, this::refreshCharacter);
+        }
+    }
+
+    private void startLaunch() {
+        Instance inst = Instances.loadSelectedInstance();
+        if (inst == null) { ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true); return; }
+        Account a = currentAccount();
+        mOverlay.start(inst.name);
+        SkinSync.prepare(requireActivity(), inst, a != null ? a.username : "",
+                () -> { if (isAdded()) ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true); });
     }
 
     private void openGameDirectory(Context context) {
@@ -239,11 +316,20 @@ public class MainMenuFragment extends Fragment {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
         refreshStats();
+        mResumed = true;
+        if (mOverlay != null && mOverlay.isShowing()) mOverlay.stop();
+        pollAccount(true);
+        mHandler.removeCallbacks(mTick);
+        mHandler.postDelayed(mTick, 1500);
+        mHandler.removeCallbacks(mTipTick);
+        mHandler.post(mTipTick);
         if (mPulse != null && mPulse.isPaused()) mPulse.resume();
     }
 
     @Override
     public void onPause() {
+        mResumed = false;
+        mHandler.removeCallbacksAndMessages(null);
         if (mPulse != null && mPulse.isRunning()) mPulse.pause();
         super.onPause();
     }

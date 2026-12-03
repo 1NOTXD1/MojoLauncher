@@ -60,11 +60,31 @@ public class AsyncAssetManager {
         });
     }
 
+    private static String md5Of(File f) {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     /** Unpack single files, with no regard to version tracking */
     public static void unpackSingleFiles(Context ctx){
         ProgressLayout.setProgress(ProgressLayout.EXTRACT_SINGLE_FILES, 0);
         sExecutorService.execute(() -> {
             try {
+                // Flame: swap the untouched stock control layout for the new glass one (edited layouts are kept)
+                File oldDefault = new File(Tools.CTRLDEF_FILE);
+                if (oldDefault.isFile() && "82553bc7210fde977b42c181a47c4638".equals(md5Of(oldDefault))) {
+                    //noinspection ResultOfMethodCallIgnored
+                    oldDefault.delete();
+                }
                 Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
                 Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                 Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);

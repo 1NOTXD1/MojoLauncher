@@ -151,9 +151,11 @@ public class Skin3DView extends View {
 
     private static Bitmap sDefault;
 
-    private Bitmap defaultSkin() {
+    private Bitmap defaultSkin() { return getDefaultSkin(getContext()); }
+
+    public static Bitmap getDefaultSkin(android.content.Context ctx) {
         if (sDefault != null) return sDefault;
-        try (InputStream in = getContext().getAssets().open("flame_default_skin.png")) {
+        try (InputStream in = ctx.getAssets().open("flame_default_skin.png")) {
             Bitmap b = BitmapFactory.decodeStream(in);
             if (b != null && b.getWidth() == 64 && (b.getHeight() == 64 || b.getHeight() == 32)) {
                 sDefault = b;
@@ -260,10 +262,10 @@ public class Skin3DView extends View {
                 case 1: case 4: a = sw; break;
                 case 2: case 3: a = -sw; break;
                 case 5: {
-                    float spin = Math.min(Math.abs(vel) * 0.04f, 0.5f);
-                    a = (0.09f + 0.045f * b.seg)
-                            + 0.03f * (b.seg + 1) * (float) Math.sin(t * 1.7f - b.seg * 0.8f)
-                            + spin * (b.seg + 1) / 4f;
+                    float spin = Math.min(Math.abs(vel) * 0.03f, 0.3f);
+                    a = (0.035f + 0.028f * b.seg)
+                            + 0.012f * (b.seg + 1) * (float) Math.sin(t * 1.6f - b.seg * 0.8f)
+                            + spin * (b.seg + 1) / 5f;
                     break;
                 }
             }

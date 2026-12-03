@@ -19,27 +19,26 @@ import git.artdeell.mojo.R;
 import java.util.Random;
 
 /**
- * Ember background built from small custom sprites: soft glow orbs, twinkling stars,
- * tiny rising flames and sparks with trails. No allocations while drawing, ~30 FPS cap,
- * pauses when hidden, fewer particles on low-RAM devices.
+ * Ember background: drifting fog glows, hot embers with halos that cool as they rise,
+ * twinkling sparkles and slow dust. Sprite based, no allocations while drawing,
+ * ~30 FPS cap, pauses when hidden, lighter on low-RAM devices.
  */
 public class FlameParticleView extends View {
     private static final long FRAME_MS = 33;
     private static final int[] COLORS = {0xFF8A2B, 0xFFC24D, 0xFF4D2E, 0xFFA040, 0xFFE9A8};
-    private static final int ORB = 0, STAR = 1, FLAME = 2, SPARK = 3;
+    private static final int FOG = 0, EMBER = 1, STAR = 2, DUST = 3;
 
     private final int total;
-    private final int[] type;
-    private final float[] x, y, vy, size, drift, phase, base;
-    private final int[] color;
+    private final int[] type, color;
+    private final float[] x, y, vy, vx, size, phase, base;
     private final PorterDuffColorFilter[] filters = new PorterDuffColorFilter[COLORS.length];
+    private final PorterDuffColorFilter white = new PorterDuffColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Rect src = new Rect();
     private final RectF dst = new RectF();
     private final Random random = new Random();
     private final float density;
-    private final Bitmap glow, star, flame;
+    private final Bitmap glow, star;
     private long last;
     private boolean running;
 
@@ -50,23 +49,19 @@ public class FlameParticleView extends View {
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         boolean low = am != null && am.isLowRamDevice();
         density = c.getResources().getDisplayMetrics().density;
-        int[] counts = low ? new int[]{2, 5, 3, 7} : new int[]{5, 12, 8, 18};
+        int[] counts = low ? new int[]{2, 9, 4, 8} : new int[]{3, 22, 10, 16};
         int t = 0;
         for (int n : counts) t += n;
         total = t;
-        type = new int[total];
+        type = new int[total]; color = new int[total];
         int k = 0;
         for (int ty = 0; ty < 4; ty++) for (int j = 0; j < counts[ty]; j++) type[k++] = ty;
-        x = new float[total]; y = new float[total]; vy = new float[total];
-        size = new float[total]; drift = new float[total]; phase = new float[total]; base = new float[total];
-        color = new int[total];
+        x = new float[total]; y = new float[total]; vy = new float[total]; vx = new float[total];
+        size = new float[total]; phase = new float[total]; base = new float[total];
         for (int i = 0; i < COLORS.length; i++)
             filters[i] = new PorterDuffColorFilter(COLORS[i] | 0xFF000000, PorterDuff.Mode.SRC_IN);
         glow = BitmapFactory.decodeResource(c.getResources(), R.drawable.fx_glow);
         star = BitmapFactory.decodeResource(c.getResources(), R.drawable.fx_star);
-        flame = BitmapFactory.decodeResource(c.getResources(), R.drawable.fx_flame);
-        line.setStrokeCap(Paint.Cap.ROUND);
-        line.setStyle(Paint.Style.STROKE);
         setWillNotDraw(false);
     }
 
@@ -78,29 +73,33 @@ public class FlameParticleView extends View {
     private void respawn(int i, boolean anywhere) {
         int w = Math.max(getWidth(), 1), h = Math.max(getHeight(), 1);
         x[i] = random.nextFloat() * w;
-        y[i] = anywhere ? random.nextFloat() * h : h + random.nextFloat() * 80f;
+        y[i] = anywhere ? random.nextFloat() * h : h + random.nextFloat() * 60f;
         phase[i] = random.nextFloat() * 6.28f;
         color[i] = random.nextInt(COLORS.length);
         switch (type[i]) {
-            case ORB:
-                vy[i] = h * (0.010f + random.nextFloat() * 0.016f);
-                size[i] = (34f + random.nextFloat() * 60f) * density;
-                drift[i] = 24f * density; base[i] = 0.10f + random.nextFloat() * 0.12f;
+            case FOG:
+                vy[i] = h * (0.006f + random.nextFloat() * 0.010f);
+                vx[i] = (random.nextFloat() - 0.3f) * w * 0.01f;
+                size[i] = (60f + random.nextFloat() * 90f) * density;
+                base[i] = 0.07f + random.nextFloat() * 0.07f;
+                break;
+            case EMBER:
+                vy[i] = h * (0.05f + random.nextFloat() * 0.09f);
+                vx[i] = (random.nextFloat() - 0.4f) * 14f * density;
+                size[i] = (1.6f + random.nextFloat() * 2.6f) * density;
+                base[i] = 1f;
                 break;
             case STAR:
-                vy[i] = h * (0.004f + random.nextFloat() * 0.01f);
-                size[i] = (4f + random.nextFloat() * 8f) * density;
-                drift[i] = 6f * density; base[i] = 0.5f + random.nextFloat() * 0.5f;
-                break;
-            case FLAME:
-                vy[i] = h * (0.05f + random.nextFloat() * 0.07f);
-                size[i] = (6f + random.nextFloat() * 8f) * density;
-                drift[i] = (8f + random.nextFloat() * 14f) * density; base[i] = 1f;
+                vy[i] = h * (0.004f + random.nextFloat() * 0.008f);
+                vx[i] = 0f;
+                size[i] = (4f + random.nextFloat() * 7f) * density;
+                base[i] = 0.5f + random.nextFloat() * 0.5f;
                 break;
             default:
-                vy[i] = h * (0.08f + random.nextFloat() * 0.14f);
-                size[i] = (1f + random.nextFloat() * 2f) * density;
-                drift[i] = (5f + random.nextFloat() * 14f) * density; base[i] = 1f;
+                vy[i] = h * (0.012f + random.nextFloat() * 0.02f);
+                vx[i] = (random.nextFloat() - 0.5f) * 8f * density;
+                size[i] = (0.8f + random.nextFloat() * 1.2f) * density;
+                base[i] = 0.25f + random.nextFloat() * 0.3f;
         }
     }
 
@@ -113,58 +112,60 @@ public class FlameParticleView extends View {
         float t = now / 1000f;
         for (int i = 0; i < total; i++) {
             y[i] -= vy[i] * dt;
+            x[i] += vx[i] * dt;
             float k = Math.max(0f, Math.min(1f, y[i] / h)); // 1 bottom -> 0 top
-            float sway = (float) Math.sin(t * (type[i] == ORB ? 0.35f : 0.9f) + phase[i]) * drift[i];
-            float px = x[i] + sway;
-            int col = COLORS[color[i]] & 0xFFFFFF;
             switch (type[i]) {
-                case ORB: {
+                case FOG: {
                     paint.setColorFilter(filters[color[i]]);
-                    paint.setAlpha((int) (255 * base[i] * (0.7f + 0.3f * (float) Math.sin(t * 0.7f + phase[i]))));
+                    paint.setAlpha((int) (255 * base[i] * (0.7f + 0.3f * (float) Math.sin(t * 0.5f + phase[i]))));
+                    float s = size[i];
                     src.set(0, 0, glow.getWidth(), glow.getHeight());
-                    dst.set(px - size[i], y[i] - size[i], px + size[i], y[i] + size[i]);
+                    dst.set(x[i] - s, y[i] - s, x[i] + s, y[i] + s);
                     canvas.drawBitmap(glow, src, dst, paint);
-                    if (y[i] < -size[i]) respawn(i, false);
+                    if (y[i] < -s || x[i] < -s || x[i] > getWidth() + s) respawn(i, false);
+                    break;
+                }
+                case EMBER: {
+                    // turbulent path, shrinking and cooling (white-hot -> orange -> dark) as it rises
+                    float turb = (float) Math.sin(t * 1.3f + phase[i]) * 14f * density
+                            + (float) Math.sin(t * 2.9f + phase[i] * 2f) * 5f * density;
+                    float px = x[i] + turb;
+                    float life = 1f - k;                                  // 0 at bottom, 1 at top
+                    float flicker = 0.75f + 0.25f * (float) Math.sin(t * 9f + phase[i] * 3f);
+                    float a = (1f - life * life) * flicker;
+                    if (a < 0f) a = 0f;
+                    float s = size[i] * (1.15f - 0.55f * life);
+                    paint.setColorFilter(filters[color[i]]);
+                    paint.setAlpha((int) (200 * a));
+                    src.set(0, 0, glow.getWidth(), glow.getHeight());
+                    dst.set(px - s * 4.2f, y[i] - s * 4.2f, px + s * 4.2f, y[i] + s * 4.2f);
+                    canvas.drawBitmap(glow, src, dst, paint);               // halo
+                    paint.setColorFilter(white);
+                    paint.setAlpha((int) (255 * a * (1f - life * 0.7f)));
+                    dst.set(px - s, y[i] - s, px + s, y[i] + s);
+                    canvas.drawBitmap(glow, src, dst, paint);               // hot core
+                    if (y[i] < -20f) respawn(i, false);
                     break;
                 }
                 case STAR: {
                     float tw = 0.5f + 0.5f * (float) Math.sin(t * 2.2f + phase[i]);
                     paint.setColorFilter(filters[color[i]]);
                     paint.setAlpha((int) (255 * base[i] * tw));
-                    float s = size[i] * (0.6f + 0.4f * tw);
+                    float s = size[i] * (0.55f + 0.45f * tw);
                     src.set(0, 0, star.getWidth(), star.getHeight());
-                    dst.set(px - s, y[i] - s, px + s, y[i] + s);
+                    dst.set(x[i] - s, y[i] - s, x[i] + s, y[i] + s);
                     canvas.drawBitmap(star, src, dst, paint);
                     if (y[i] < -s) respawn(i, false);
                     break;
                 }
-                case FLAME: {
-                    float fade = 1f - Math.abs(k - 0.45f) * 1.5f;
-                    if (fade < 0f) fade = 0f;
-                    paint.setColorFilter(filters[color[i]]);
-                    paint.setAlpha((int) (235 * fade));
-                    float hh = size[i], ww = size[i] * 0.75f;
-                    float rot = (float) Math.sin(t * 1.4f + phase[i]) * 14f;
-                    canvas.save();
-                    canvas.rotate(rot, px, y[i]);
-                    src.set(0, 0, flame.getWidth(), flame.getHeight());
-                    dst.set(px - ww, y[i] - hh, px + ww, y[i] + hh);
-                    canvas.drawBitmap(flame, src, dst, paint);
-                    canvas.restore();
-                    if (y[i] < -hh) respawn(i, false);
-                    break;
-                }
                 default: {
-                    int a = (int) (230 * (1f - Math.abs(k - 0.4f) * 1.3f));
-                    if (a < 0) a = 0;
-                    paint.setColorFilter(null);
-                    paint.setStyle(Paint.Style.FILL);
-                    paint.setColor(((a & 0xFF) << 24) | col);
-                    canvas.drawCircle(px, y[i], size[i], paint);
-                    line.setStrokeWidth(size[i] * 0.9f);
-                    line.setColor(((a / 3 & 0xFF) << 24) | col);
-                    canvas.drawLine(px, y[i], px - drift[i] * 0.05f, y[i] + size[i] * 7f, line);
-                    if (y[i] < -20f) respawn(i, false);
+                    paint.setColorFilter(filters[color[i]]);
+                    paint.setAlpha((int) (255 * base[i] * (0.6f + 0.4f * (float) Math.sin(t * 1.1f + phase[i]))));
+                    float s = size[i] * 2.2f;
+                    src.set(0, 0, glow.getWidth(), glow.getHeight());
+                    dst.set(x[i] - s, y[i] - s, x[i] + s, y[i] + s);
+                    canvas.drawBitmap(glow, src, dst, paint);
+                    if (y[i] < -s) respawn(i, false);
                 }
             }
         }

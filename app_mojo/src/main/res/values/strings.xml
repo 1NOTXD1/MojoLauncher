@@ -635,4 +635,14 @@
     <string name="flame_perf_set">Render quality set to %d%%</string>
     <string name="flame_stats">%1$d mods  |  %2$d packs  |  %3$d shaders</string>
     <string name="flame_tile_packs">Modpacks</string>
+    <string name="flame_add_account">Add account</string>
+    <string name="flame_launching">Launching %s</string>
+    <string name="flame_skin_prep">Preparing your skin for the game…</string>
+    <string name="flame_skin_needs_loader">Skin and cape show in-game on Fabric, Forge or NeoForge instances</string>
+    <string name="flame_skin_mod_failed">Could not install the skin mod: %s</string>
+    <string name="flame_tip1">Tip: tap Boost FPS in Mods to install Sodium, Lithium and friends.</string>
+    <string name="flame_tip2">Tip: drag the 3D player to spin it and see your cape.</string>
+    <string name="flame_tip3">Tip: Saver renders at 50% for smoother FPS on weak phones.</string>
+    <string name="flame_tip4">Tip: long-press Controls to open the gamepad mapper.</string>
+    <string name="flame_tip5">Tip: your Skin and Cape show in-game too, only you see them.</string>
 </resources>

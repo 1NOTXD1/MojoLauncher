@@ -68,14 +68,8 @@ public class ModsFragment extends Fragment {
 
         Instance inst = Instances.loadSelectedInstance();
         if (inst != null) {
-            String id = inst.versionId == null ? "" : inst.versionId;
-            Matcher m = MC_VERSION.matcher(id);
-            if (m.find()) gameVersion = m.group(1);
-            String l = id.toLowerCase(Locale.ROOT);
-            if (l.contains("neoforge")) loader = "neoforge";
-            else if (l.contains("forge")) loader = "forge";
-            else if (l.contains("quilt")) loader = "quilt";
-            else if (l.contains("fabric")) loader = "fabric";
+            gameVersion = git.artdeell.mojo.flame.FlameInstanceInfo.gameVersion(inst);
+            loader = git.artdeell.mojo.flame.FlameInstanceInfo.loader(inst);
             gameDir = inst.getGameDirectory();
             label.setText(inst.name + "  |  " + (gameVersion.isEmpty() ? "?" : gameVersion)
                     + (loader.isEmpty() ? "  |  vanilla" : "  |  " + loader));
