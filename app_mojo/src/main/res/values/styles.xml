@@ -13,6 +13,8 @@
         <item name="borderlessButtonStyle">@style/FlameTextButton</item>
         <item name="buttonBarButtonStyle">@style/FlameTextButton</item>
         <item name="alertDialogTheme">@style/FlameDialog</item>
+        <item name="android:textAppearanceListItem">@style/FlameListTitle</item>
+        <item name="android:textAppearanceListItemSecondary">@style/FlameListSub</item>
         <item name="spinnerStyle">@style/FlameSpinner</item>
         <item name="android:spinnerStyle">@style/FlameSpinner</item>
         <item name="colorControlActivated">@color/flame_hot</item>
@@ -48,6 +50,7 @@
     </style>
 
     <style name="FlameButton" parent="Widget.AppCompat.Button">
+        <item name="android:fontFamily">@font/minecraft_ten</item>
         <item name="android:background">@drawable/fl_btn_accent</item>
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textAllCaps">false</item>
@@ -66,6 +69,7 @@
     </style>
 
     <style name="FlameToggle" parent="Widget.AppCompat.Button">
+        <item name="android:fontFamily">@font/minecraft_ten</item>
         <item name="android:background">@drawable/fl_btn_toggle</item>
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textAllCaps">false</item>
@@ -114,6 +118,7 @@
     </style>
 
     <style name="FlameChipButton" parent="Widget.AppCompat.Button">
+        <item name="android:fontFamily">@font/minecraft_ten</item>
         <item name="android:layout_height">@dimen/_32sdp</item>
         <item name="android:layout_margin">@dimen/_3sdp</item>
         <item name="android:minWidth">0dp</item>
@@ -128,11 +133,22 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
+    <style name="FlameListTitle" parent="@android:style/TextAppearance.Material.Subhead">
+        <item name="android:textColor">@color/primary_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="FlameListSub" parent="@android:style/TextAppearance.Material.Body1">
+        <item name="android:textColor">@color/secondary_text</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
     <style name="FlameSpinner" parent="Widget.AppCompat.Spinner">
         <item name="android:popupBackground">@drawable/fl_popup</item>
     </style>
 
     <style name="FlameTile" parent="Widget.AppCompat.Button">
+        <item name="android:fontFamily">@font/minecraft_ten</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">@dimen/_32sdp</item>
         <item name="android:layout_weight">1</item>
@@ -163,11 +179,11 @@
     <style name="FlameTitle">
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textSize">16sp</item>
-        <item name="android:fontFamily">@font/archivo_black</item>
+        <item name="android:fontFamily">@font/minecraft_ten</item>
     </style>
 
     <style name="FlameHeading">
-        <item name="android:fontFamily">@font/archivo_black</item>
+        <item name="android:fontFamily">@font/minecraft_ten</item>
         <item name="android:textColor">@color/flame_gold</item>
     </style>
 

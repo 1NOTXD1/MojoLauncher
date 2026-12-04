@@ -3,9 +3,6 @@ package git.artdeell.mojo.fragments;
 import static git.artdeell.mojo.Tools.openPath;
 import static git.artdeell.mojo.Tools.shareLog;
 
-import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -43,6 +40,7 @@ import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.authenticator.accounts.Account;
 import git.artdeell.mojo.flame.AccountSkins;
 import git.artdeell.mojo.flame.FlameLaunchOverlay;
+import git.artdeell.mojo.flame.PressAnim;
 import git.artdeell.mojo.flame.SkinHeadView;
 import git.artdeell.mojo.flame.SkinSync;
 import git.artdeell.mojo.flame.Skin3DView;
@@ -62,7 +60,9 @@ public class MainMenuFragment extends Fragment {
     private Skin3DView mSkinPreview;
     private TextView mStats;
     private final Button[] mPerf = new Button[3];
-    private ObjectAnimator mPulse;
+    private View mShine;
+    private Bitmap mCurrentSkin;
+    private final Runnable mShineLoop = this::sweepShine;
     private SkinHeadView mHead;
     private TextView mChipName, mTip;
     private FlameLaunchOverlay mOverlay;
@@ -170,13 +170,20 @@ public class MainMenuFragment extends Fragment {
         });
 
         playIntro(view);
-        mPulse = ObjectAnimator.ofPropertyValuesHolder(mPlayButton,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.025f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.025f));
-        mPulse.setDuration(1100);
-        mPulse.setRepeatCount(ValueAnimator.INFINITE);
-        mPulse.setRepeatMode(ValueAnimator.REVERSE);
-        mPulse.start();
+        mShine = view.findViewById(R.id.play_shine);
+        PressAnim.attach(mPlayButton, mEditProfileButton, mCustomControlButton, mInstallJarButton, mShareLogsButton,
+                mOpenDirectoryButton, mDiscordButton, view.findViewById(R.id.nav_home), view.findViewById(R.id.nav_mods),
+                view.findViewById(R.id.nav_packs), view.findViewById(R.id.skin_button), view.findViewById(R.id.cape_button),
+                view.findViewById(R.id.reset_skin_button), mPerf[0], mPerf[1], mPerf[2]);
+        view.post(this::sweepShine);
+    }
+
+    private void sweepShine() {
+        if (mShine == null || !isAdded() || !mResumed) { if (mShine != null) mHandler.postDelayed(mShineLoop, 1200); return; }
+        View parent = (View) mShine.getParent();
+        float end = parent.getWidth();
+        mShine.setTranslationX(-mShine.getWidth());
+        mShine.animate().translationX(end).setDuration(1100).withEndAction(() -> mHandler.postDelayed(mShineLoop, 2600)).start();
     }
 
     private void playIntro(View root) {
@@ -272,6 +279,7 @@ public class MainMenuFragment extends Fragment {
             if (skin == null) skin = SkinStore.load(AccountSkins.skinFile(c, a.profileId));
             if (cape == null) cape = SkinStore.load(AccountSkins.capeFile(c, a.profileId));
         }
+        mCurrentSkin = skin != null ? skin : Skin3DView.getDefaultSkin(c);
         mSkinPreview.setTextures(skin, cape);
         if (mHead != null) mHead.setSkin(skin != null ? skin : Skin3DView.getDefaultSkin(c));
         if (mChipName != null) mChipName.setText(a != null ? a.username : getString(R.string.flame_add_account));
@@ -292,8 +300,9 @@ public class MainMenuFragment extends Fragment {
         Instance inst = Instances.loadSelectedInstance();
         if (inst == null) { ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true); return; }
         Account a = currentAccount();
-        mOverlay.start(inst.name);
-        SkinSync.prepare(requireActivity(), inst, a != null ? a.username : "",
+        mOverlay.setPlayer(mCurrentSkin, a != null ? a.username : "");
+        mOverlay.start(inst.name == null || inst.name.isEmpty() ? "Minecraft" : inst.name);
+        SkinSync.prepare(requireActivity(), inst, a != null ? a.username : "", a != null && a.isMicrosoft,
                 () -> { if (isAdded()) ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true); });
     }
 
@@ -323,20 +332,21 @@ public class MainMenuFragment extends Fragment {
         mHandler.postDelayed(mTick, 1500);
         mHandler.removeCallbacks(mTipTick);
         mHandler.post(mTipTick);
-        if (mPulse != null && mPulse.isPaused()) mPulse.resume();
+        mHandler.removeCallbacks(mShineLoop);
+        mHandler.postDelayed(mShineLoop, 600);
     }
 
     @Override
     public void onPause() {
         mResumed = false;
         mHandler.removeCallbacksAndMessages(null);
-        if (mPulse != null && mPulse.isRunning()) mPulse.pause();
         super.onPause();
     }
 
     @Override
     public void onDestroyView() {
-        if (mPulse != null) { mPulse.cancel(); mPulse = null; }
+        mHandler.removeCallbacks(mShineLoop);
+        if (mShine != null) mShine.animate().cancel();
         super.onDestroyView();
     }
 

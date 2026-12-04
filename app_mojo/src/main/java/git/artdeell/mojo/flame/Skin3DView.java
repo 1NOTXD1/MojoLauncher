@@ -137,7 +137,7 @@ public class Skin3DView extends View {
             // four stacked segments so the cape can wave like cloth
             for (int i = 0; i < 4; i++) {
                 Box b = new Box();
-                b.x0 = -5; b.x1 = 5; b.y0 = 20 - 4 * i; b.y1 = 24 - 4 * i; b.z0 = -3.1f; b.z1 = -2.1f;
+                b.x0 = -5; b.x1 = 5; b.y0 = 20 - 4 * i - (i < 3 ? 0.14f : 0f); b.y1 = 24 - 4 * i + (i > 0 ? 0.14f : 0f); b.z0 = -3.1f; b.z1 = -2.1f;
                 b.swing = 5; b.seg = i; b.pivotY = 24;
                 b.face[BACK] = Bitmap.createBitmap(cape, 1, 1 + 4 * i, 10, 4);
                 b.face[FRONT] = Bitmap.createBitmap(cape, 12, 1 + 4 * i, 10, 4);
@@ -232,7 +232,7 @@ public class Skin3DView extends View {
 
         if (!touching) {
             angle += vel * dt;
-            vel += (0.6f - vel) * Math.min(1f, dt * 1.5f);
+            vel += (0.42f - vel) * Math.min(1f, dt * 1.2f);
         }
 
         float u = Math.min(w / 26f, h / 40f);
@@ -305,7 +305,7 @@ public class Skin3DView extends View {
                 v[2] = px[id[1]]; v[3] = py[id[1]];
                 v[4] = px[id[3]]; v[5] = py[id[3]];
                 v[6] = px[id[2]]; v[7] = py[id[2]];
-                fd[count] = (pz[id[0]] + pz[id[1]] + pz[id[2]] + pz[id[3]]) * 0.25f;
+                fd[count] = (pz[id[0]] + pz[id[1]] + pz[id[2]] + pz[id[3]]) * 0.25f + bi * 0.0009f;
                 fb[count] = bmp;
                 count++;
             }

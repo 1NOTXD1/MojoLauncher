@@ -255,6 +255,7 @@
         >
         <com.kdt.mcgui.MineButton
             android:id="@+id/vprof_editor_save_button"
+            android:background="@drawable/fl_btn_primary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -263,6 +264,7 @@
 
         <com.kdt.mcgui.MineButton
             android:id="@+id/vprof_editor_delete_button"
+            android:background="@drawable/fl_btn_danger"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

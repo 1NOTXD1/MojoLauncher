@@ -12,7 +12,9 @@
         android:id="@+id/mod_icon"
         android:layout_width="@dimen/_40sdp"
         android:layout_height="@dimen/_40sdp"
-        android:background="@drawable/fl_input"
+        android:background="@drawable/fl_round_clip"
+        android:clipToOutline="true"
+        android:padding="1dp"
         android:scaleType="centerCrop"
         android:contentDescription="@null" />
 
@@ -29,9 +31,9 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
+            android:fontFamily="@font/minecraft_ten"
             android:textColor="@color/primary_text"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/mod_desc"
@@ -46,7 +48,7 @@
             android:id="@+id/mod_meta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/flame_hot"
+            android:textColor="@color/flame_ice"
             android:textSize="8sp" />
     </LinearLayout>
 
@@ -54,6 +56,5 @@
         android:id="@+id/mod_install"
         style="@style/FlameChipButton"
         android:layout_width="wrap_content"
-        android:drawableStart="@drawable/ic_fl_install"
         android:text="@string/flame_install" />
 </LinearLayout>

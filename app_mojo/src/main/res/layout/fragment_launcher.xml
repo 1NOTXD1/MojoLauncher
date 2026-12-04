@@ -112,7 +112,7 @@
                 android:paddingTop="@dimen/_2sdp"
                 android:paddingBottom="@dimen/_2sdp"
                 android:text="@string/flame_hero_label"
-                android:textColor="@color/flame_hot"
+                android:textColor="@color/flame_ice"
                 android:textSize="8sp" />
 
             <TextView
@@ -122,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_3sdp"
                 android:text="@string/flame_hero_title"
-                android:textSize="25sp" />
+                android:textSize="30sp" />
 
             <TextView
                 android:id="@+id/hero_sub"
@@ -141,7 +141,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_1sdp"
                 android:textAllCaps="false"
-                android:textColor="@color/flame_gold"
+                android:textColor="@color/flame_ice"
                 android:textSize="8sp" />
 
             <LinearLayout
@@ -176,18 +176,34 @@
                     android:contentDescription="@string/flame_edit_profile" />
             </LinearLayout>
 
-            <com.kdt.mcgui.MineButton
-                android:id="@+id/play_button"
+            <FrameLayout
+                android:id="@+id/play_wrap"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_38sdp"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:background="@drawable/fl_btn_primary"
-                android:drawableStart="@drawable/ic_fl_play"
-                android:drawablePadding="@dimen/_6sdp"
-                android:paddingStart="@dimen/_24sdp"
-                android:paddingEnd="@dimen/_24sdp"
-                android:textAllCaps="true"
-                android:text="@string/main_play" />
+                android:layout_height="@dimen/_42sdp"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:background="@drawable/fl_play_clip"
+                android:clipToOutline="true">
+
+                <com.kdt.mcgui.MineButton
+                    android:id="@+id/play_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/fl_btn_primary"
+                    android:drawableStart="@drawable/ic_fl_play_white"
+                    android:drawablePadding="@dimen/_6sdp"
+                    android:paddingStart="@dimen/_24sdp"
+                    android:paddingEnd="@dimen/_24sdp"
+                    android:textAllCaps="true"
+                    android:text="@string/main_play" />
+
+                <View
+                    android:id="@+id/play_shine"
+                    android:layout_width="@dimen/_46sdp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/fl_shine"
+                    android:clickable="false"
+                    android:focusable="false" />
+            </FrameLayout>
 
             <LinearLayout
                 android:id="@+id/hero_perf"
@@ -268,7 +284,7 @@
                 android:layout_marginTop="@dimen/_4sdp"
                 android:alpha="0.75"
                 android:textAllCaps="false"
-                android:textColor="@color/flame_gold"
+                android:textColor="@color/flame_ice_soft"
                 android:textSize="7sp" />
         </LinearLayout>
     </ScrollView>

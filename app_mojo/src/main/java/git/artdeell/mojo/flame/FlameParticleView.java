@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
@@ -25,7 +26,8 @@ import java.util.Random;
  */
 public class FlameParticleView extends View {
     private static final long FRAME_MS = 33;
-    private static final int[] COLORS = {0xFF8A2B, 0xFFC24D, 0xFF4D2E, 0xFFA040, 0xFFE9A8};
+    private static final int[] COLORS = {0xFF8A2B, 0xFFC24D, 0xFF4D2E, 0xFFA040, 0xFFE9A8, 0x6CC4FF, 0x7B8CFF};
+    private static final int WARM = 5; // first 5 colours are the ember family
     private static final int FOG = 0, EMBER = 1, STAR = 2, DUST = 3;
 
     private final int total;
@@ -39,6 +41,13 @@ public class FlameParticleView extends View {
     private final Random random = new Random();
     private final float density;
     private final Bitmap glow, star;
+    private final Paint hexLine = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint hexFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path hexUnit = new Path();
+    private final Path gridPath = new Path();
+    private float[] hx = new float[0], hy = new float[0];
+    private int hexCount;
+    private final boolean lowRam;
     private long last;
     private boolean running;
 
@@ -49,6 +58,10 @@ public class FlameParticleView extends View {
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         boolean low = am != null && am.isLowRamDevice();
         density = c.getResources().getDisplayMetrics().density;
+        lowRam = low;
+        hexLine.setStyle(Paint.Style.STROKE);
+        hexLine.setStrokeWidth(Math.max(1f, density));
+        hexFill.setStyle(Paint.Style.FILL);
         int[] counts = low ? new int[]{2, 9, 4, 8} : new int[]{3, 22, 10, 16};
         int t = 0;
         for (int n : counts) t += n;
@@ -68,6 +81,68 @@ public class FlameParticleView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         for (int i = 0; i < total; i++) respawn(i, true);
+        buildHexGrid(w, h);
+    }
+
+    private void buildHexGrid(int w, int h) {
+        float R = 34f * density;                       // hexagon radius
+        hexUnit.reset();
+        for (int k = 0; k < 6; k++) {
+            float a = (float) Math.toRadians(60 * k);
+            float px = (float) Math.cos(a) * R * 0.93f, py = (float) Math.sin(a) * R * 0.93f;
+            if (k == 0) hexUnit.moveTo(px, py); else hexUnit.lineTo(px, py);
+        }
+        hexUnit.close();
+        int cols = (int) (w / (1.5f * R)) + 3, rows = (int) (h / (1.732f * R)) + 3;
+        hx = new float[cols * rows]; hy = new float[cols * rows];
+        hexCount = 0;
+        gridPath.reset();
+        for (int cx = -1; cx < cols - 1; cx++) {
+            for (int cy = -1; cy < rows - 1; cy++) {
+                float x = cx * 1.5f * R, y = cy * 1.732f * R + ((cx & 1) == 0 ? 0f : 0.866f * R);
+                if (hexCount >= hx.length) break;
+                hx[hexCount] = x; hy[hexCount] = y; hexCount++;
+                gridPath.addPath(hexUnit, x, y);
+            }
+        }
+    }
+
+    private void drawHexes(Canvas canvas, float t) {
+        if (hexCount == 0) return;
+        int w = getWidth(), h = getHeight();
+        hexLine.setColor(0x1AFFFFFF);
+        canvas.drawPath(gridPath, hexLine);
+        if (lowRam) return;
+        // a slow light wave drifts across the grid
+        float wx = w * (0.5f + 0.42f * (float) Math.sin(t * 0.33f));
+        float wy = h * (0.5f + 0.40f * (float) Math.sin(t * 0.27f + 1.3f));
+        float rad = Math.min(w, h) * 0.6f, rad2 = rad * rad;
+        for (int i = 0; i < hexCount; i++) {
+            float dx = hx[i] - wx, dy = hy[i] - wy, d2 = dx * dx + dy * dy;
+            if (d2 > rad2) continue;
+            float a = 1f - (float) Math.sqrt(d2) / rad;
+            a *= a;
+            canvas.save();
+            canvas.translate(hx[i], hy[i]);
+            hexFill.setColor(((int) (a * 40) << 24) | 0x6CC4FF);
+            canvas.drawPath(hexUnit, hexFill);
+            hexLine.setColor(((int) (a * 150) << 24) | 0x8FD3FF);
+            canvas.drawPath(hexUnit, hexLine);
+            canvas.restore();
+        }
+        // a few cells flash warm, one after another
+        for (int k = 0; k < 3; k++) {
+            float ph = t * 1.3f + k * 0.9f;
+            int idx = (int) ((Math.floor(ph) * 37 + k * 101) % hexCount);
+            float a = 1f - (ph - (float) Math.floor(ph));
+            canvas.save();
+            canvas.translate(hx[idx], hy[idx]);
+            hexFill.setColor(((int) (a * 70) << 24) | 0xFF8A2B);
+            canvas.drawPath(hexUnit, hexFill);
+            hexLine.setColor(((int) (a * 200) << 24) | 0xFFB347);
+            canvas.drawPath(hexUnit, hexLine);
+            canvas.restore();
+        }
     }
 
     private void respawn(int i, boolean anywhere) {
@@ -75,7 +150,7 @@ public class FlameParticleView extends View {
         x[i] = random.nextFloat() * w;
         y[i] = anywhere ? random.nextFloat() * h : h + random.nextFloat() * 60f;
         phase[i] = random.nextFloat() * 6.28f;
-        color[i] = random.nextInt(COLORS.length);
+        color[i] = (type[i] == EMBER) ? random.nextInt(WARM) : random.nextInt(COLORS.length);
         switch (type[i]) {
             case FOG:
                 vy[i] = h * (0.006f + random.nextFloat() * 0.010f);
@@ -110,6 +185,7 @@ public class FlameParticleView extends View {
         last = now;
         int h = Math.max(getHeight(), 1);
         float t = now / 1000f;
+        drawHexes(canvas, t);
         for (int i = 0; i < total; i++) {
             y[i] -= vy[i] * dt;
             x[i] += vx[i] * dt;

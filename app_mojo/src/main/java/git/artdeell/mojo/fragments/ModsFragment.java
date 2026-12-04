@@ -45,6 +45,8 @@ public class ModsFragment extends Fragment {
     private final ExecutorService io = Executors.newFixedThreadPool(3);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final List<ModrinthClient.Hit> hits = new ArrayList<>();
+    private final java.util.Set<String> busy = new java.util.HashSet<>();
+    private final java.util.Set<String> done = new java.util.HashSet<>();
     private Adapter adapter;
     private TextView status;
     private EditText search;
@@ -71,7 +73,7 @@ public class ModsFragment extends Fragment {
             gameVersion = git.artdeell.mojo.flame.FlameInstanceInfo.gameVersion(inst);
             loader = git.artdeell.mojo.flame.FlameInstanceInfo.loader(inst);
             gameDir = inst.getGameDirectory();
-            label.setText(inst.name + "  |  " + (gameVersion.isEmpty() ? "?" : gameVersion)
+            label.setText((inst.name == null || inst.name.isEmpty() ? "Unnamed" : inst.name) + "  |  " + (gameVersion.isEmpty() ? "?" : gameVersion)
                     + (loader.isEmpty() ? "  |  vanilla" : "  |  " + loader));
         } else {
             label.setText(R.string.flame_no_instance_sel);
@@ -138,13 +140,16 @@ public class ModsFragment extends Fragment {
         if (!canInstall(type)) return;
         final String t = type, gv = gameVersion, ld = loader;
         final File dir = gameDir;
+        if (busy.contains(h.id)) return;
+        busy.add(h.id);
+        adapter.notifyDataSetChanged();
         toast(getString(R.string.flame_installing, h.title));
         io.execute(() -> {
             try {
                 String name = ModrinthClient.install(dir, h.id, t, gv, ld, 0);
-                ui.post(() -> toast(getString(R.string.flame_installed, name)));
+                ui.post(() -> { busy.remove(h.id); done.add(h.id); if (isAdded()) adapter.notifyDataSetChanged(); toast(getString(R.string.flame_installed, name)); });
             } catch (Exception e) {
-                ui.post(() -> toast(getString(R.string.flame_install_failed, String.valueOf(e.getMessage()))));
+                ui.post(() -> { busy.remove(h.id); if (isAdded()) adapter.notifyDataSetChanged(); toast(getString(R.string.flame_install_failed, String.valueOf(e.getMessage()))); });
             }
         });
     }
@@ -214,7 +219,12 @@ public class ModsFragment extends Fragment {
             icon.setImageDrawable(null);
             icon.setTag(h.icon);
             if (h.icon != null && !h.icon.isEmpty()) loadIcon(h.icon, icon);
-            convert.findViewById(R.id.mod_install).setOnClickListener(v -> install(h));
+            Button ib = convert.findViewById(R.id.mod_install);
+            boolean isBusy = busy.contains(h.id), isDone = done.contains(h.id);
+            ib.setText(isBusy ? R.string.flame_installing_short : (isDone ? R.string.flame_installed_short : R.string.flame_install));
+            ib.setEnabled(!isBusy);
+            ib.setBackgroundResource(isDone ? R.drawable.fl_btn_glass : R.drawable.fl_btn_primary);
+            ib.setOnClickListener(v -> install(h));
             return convert;
         }
     }

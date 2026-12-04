@@ -14,14 +14,18 @@
 
     <color name="minebutton_color">#FF8A2B</color>
     <color name="minebutton_secondary">#3A3A44</color>
-    <color name="background_app">#0A0A0D</color>
+    <color name="background_app">#0A0C11</color>
     <color name="divider">@color/background_overlay</color>
-    <color name="background_overlay">#2A2A31</color>
-    <color name="background_status_bar">#060608</color>
-    <color name="background_bottom_bar">#101014</color>
+    <color name="background_overlay">#2C313C</color>
+    <color name="background_status_bar">#07080B</color>
+    <color name="background_bottom_bar">#0F1117</color>
     <color name="icon_outline_color">#FFFFFF</color>
 
     <color name="primary_text">#FFFFFF</color>
-    <color name="secondary_text">#B8B8C6</color>
+    <color name="secondary_text">#A9AEBD</color>
 
+    <color name="flame_ice">#6CC4FF</color>
+    <color name="flame_ice_soft">#8FD3FF</color>
+    <color name="flame_slate">#1B1F29</color>
+    <color name="flame_line">#2E3442</color>
 </resources>

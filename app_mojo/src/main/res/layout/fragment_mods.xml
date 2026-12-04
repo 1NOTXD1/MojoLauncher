@@ -28,7 +28,7 @@
                 android:id="@+id/mods_instance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/flame_hot"
+                android:textColor="@color/flame_ice"
                 android:textSize="9sp" />
         </LinearLayout>
 
@@ -71,7 +71,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
         android:layout_marginTop="@dimen/_4sdp"
-        android:drawableStart="@drawable/ic_px_image"
+        android:drawableStart="@drawable/ic_fl_search"
         android:drawablePadding="@dimen/_6sdp"
         android:hint="@string/flame_search_hint"
         android:imeOptions="actionSearch"

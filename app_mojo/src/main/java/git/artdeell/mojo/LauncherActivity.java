@@ -65,11 +65,13 @@ public class LauncherActivity extends BaseActivity {
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_fl_settings : R.drawable.ic_fl_home));
             boolean main = f instanceof MainMenuFragment;
+            View logo = findViewById(R.id.header_logo);
+            if (logo != null) logo.setVisibility(main ? View.GONE : View.VISIBLE);
             View acc = findViewById(R.id.account_spinner);
             if (acc != null) acc.setVisibility(main ? View.VISIBLE : View.INVISIBLE);
             android.view.ViewGroup.LayoutParams lp = mFragmentView.getLayoutParams();
             if (lp instanceof android.view.ViewGroup.MarginLayoutParams) {
-                int top = main ? 0 : getResources().getDimensionPixelSize(R.dimen._40sdp);
+                int top = main ? 0 : getResources().getDimensionPixelSize(R.dimen._34sdp);
                 android.view.ViewGroup.MarginLayoutParams mlp = (android.view.ViewGroup.MarginLayoutParams) lp;
                 if (mlp.topMargin != top) { mlp.topMargin = top; mFragmentView.setLayoutParams(mlp); }
             }
@@ -165,9 +167,42 @@ public class LauncherActivity extends BaseActivity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersive();
+    }
+
+    /** Hides the system bars and draws into the display cutout so the launcher is truly full screen. */
+    private void applyImmersive() {
+        android.view.Window win = getWindow();
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(win, false);
+        androidx.core.view.WindowInsetsControllerCompat c = androidx.core.view.WindowCompat.getInsetsController(win, win.getDecorView());
+        if (c != null) {
+            c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            c.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowManager.LayoutParams lp = win.getAttributes();
+            lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            win.setAttributes(lp);
+        }
+        win.setBackgroundDrawableResource(R.color.background_app);
+        android.view.View root = findViewById(R.id.launcher_root);
+        if (root != null) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+                androidx.core.graphics.Insets cut = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(cut.left, cut.top, cut.right, cut.bottom);
+                return insets;
+            });
+            androidx.core.view.ViewCompat.requestApplyInsets(root);
+        }
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mojo_ui);
+        applyImmersive();
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
 
         try {

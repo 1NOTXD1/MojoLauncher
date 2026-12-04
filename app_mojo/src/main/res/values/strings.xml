@@ -645,4 +645,7 @@
     <string name="flame_tip3">Tip: Saver renders at 50% for smoother FPS on weak phones.</string>
     <string name="flame_tip4">Tip: long-press Controls to open the gamepad mapper.</string>
     <string name="flame_tip5">Tip: your Skin and Cape show in-game too, only you see them.</string>
+    <string name="flame_skin_ms_note">Microsoft accounts keep their Mojang skin in-game. Use a Fabric/Forge instance for a custom skin.</string>
+    <string name="flame_installing_short">Installing…</string>
+    <string name="flame_installed_short">Installed</string>
 </resources>
